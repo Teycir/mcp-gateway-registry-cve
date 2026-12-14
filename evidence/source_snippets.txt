@@ -1,0 +1,193 @@
+--- auth_server/internal_request_token.py:540-545,622-638 ---
+   540	def _norm_path(value: str) -> str:
+   541	    """Normalize a route/claim path for comparison: strip leading/trailing '/'."""
+   542	    return (value or "").strip("/")
+   543	
+   544	
+   545	async def verify_generic_proxy_token(request: Request) -> None:
+   622	    # sub-path strictly under it. Compared on normalized, segment boundaries so
+   623	    # "skills/proxy-demo" does NOT match "skills/proxy-demo-evil".
+   624	    bound = _norm_path(claims.get("server", ""))
+   625	    route_path = _norm_path(request.path_params.get("entity_path") or "")
+   626	    # Reject dot-dot segments outright: the prefix check alone would let
+   627	    # "<bound>/../../x" pass (it literally starts with "<bound>/"). This guard is
+   628	    # sibling-escape-safe but NOT dot-dot-safe without this, and the downstream
+   629	    # handler must ALSO normalize before appending to the pinned upstream.
+   630	    if ".." in route_path.split("/"):
+   631	        logger.warning(f"generic_proxy: dot-dot segment in entity path {route_path!r}")
+   632	        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Illegal path segment")
+   633	    if not bound or not (route_path == bound or route_path.startswith(bound + "/")):
+   634	        logger.warning(
+   635	            f"generic_proxy: entity path/claim mismatch (claim={bound!r} path={route_path!r})"
+   636	        )
+   637	        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Entity path claim/path mismatch")
+   638	
+--- auth_server/server.py:11231-11318 ---
+ 11231	def _assert_outbound_host_pinned(
+ 11232	    outbound_url: str,
+ 11233	    pinned_upstream: str,
+ 11234	) -> None:
+ 11235	    """Assert the constructed outbound URL stays on the pinned upstream.
+ 11236	
+ 11237	    Rejecting a literal '..' in the sub-path is NOT sufficient: httpx/urljoin can
+ 11238	    still resolve dot segments or other tricks after the string join. After
+ 11239	    building the outbound URL, its scheme/host/port MUST equal the pinned base's —
+ 11240	    this enforces that the sub-path append did not escape the cryptographically
+ 11241	    pinned host (SSRF confinement). Raises 400 on mismatch.
+ 11242	    """
+ 11243	    out = urlparse(outbound_url)
+ 11244	    base = urlparse(pinned_upstream)
+ 11245	    if (out.scheme, out.hostname, out.port) != (base.scheme, base.hostname, base.port):
+ 11246	        logger.warning(
+ 11247	            "generic_proxy: outbound host escaped pin (outbound=%s://%s:%s base=%s://%s:%s)",
+ 11248	            out.scheme,
+ 11249	            out.hostname,
+ 11250	            out.port,
+ 11251	            base.scheme,
+ 11252	            base.hostname,
+ 11253	            base.port,
+ 11254	        )
+ 11255	        raise HTTPException(status_code=400, detail="Proxy target host mismatch")
+ 11256	
+ 11257	
+ 11258	def _build_generic_outbound_url(
+ 11259	    upstream_url: str,
+ 11260	    entity_path: str,
+ 11261	    bound_registered_path: str,
+ 11262	    caller_query_items: list[tuple[str, str]] | None = None,
+ 11263	) -> str:
+ 11264	    """Build the final confined outbound URL, including caller query items.
+ 11265	
+ 11266	    The route subpath is appended only to the registered URL's path. The
+ 11267	    registered query string is retained byte-for-byte and its keys are fixed:
+ 11268	    caller items with the same key are ignored. Non-conflicting caller items are
+ 11269	    appended in their original order, including duplicate and blank values.
+ 11270	
+ 11271	    Confinement (SSRF): the sub-path is the route's entity_path with the bound
+ 11272	    registered prefix removed. Reject any sub-path segment that is '..' or that
+ 11273	    contains a scheme ('://') or userinfo ('@') before appending, then assert
+ 11274	    post-build host equality at the call site. The pinned host is never replaced.
+ 11275	    """
+ 11276	    norm_route = entity_path.strip("/")
+ 11277	    norm_bound = bound_registered_path.strip("/")
+ 11278	    if norm_route == norm_bound:
+ 11279	        sub = ""
+ 11280	    elif norm_bound and norm_route.startswith(norm_bound + "/"):
+ 11281	        sub = norm_route[len(norm_bound) + 1 :]
+ 11282	    else:
+ 11283	        raise HTTPException(status_code=400, detail="Entity path outside bound prefix")
+ 11284	
+ 11285	    if sub and (".." in sub.split("/") or "://" in sub or "@" in sub):
+ 11286	        logger.warning("generic_proxy: illegal sub-path %r", sub)
+ 11287	        raise HTTPException(status_code=400, detail="Illegal sub-path")
+ 11288	
+ 11289	    parsed = urllib.parse.urlsplit(upstream_url)
+ 11290	    outbound_path = parsed.path
+ 11291	    if sub:
+ 11292	        outbound_path = outbound_path.rstrip("/") + "/" + sub
+ 11293	
+ 11294	    # Fixed registered keys are parsed conservatively across both RFC '&' and
+ 11295	    # legacy ';' separators. Some upstream frameworks still treat semicolons as
+ 11296	    # parameter delimiters; recognizing both avoids a parser differential where
+ 11297	    # a caller appends a duplicate key that the upstream resolves last-wins.
+ 11298	    # Percent-decoding and case-folding further prevent encoded/case variants from
+ 11299	    # bypassing the conflict check. The original registered query bytes are kept.
+ 11300	    registered_keys = {
+ 11301	        urllib.parse.unquote_plus(component.partition("=")[0]).casefold()
+ 11302	        for component in re.split(r"[&;]", parsed.query)
+ 11303	        if component
+ 11304	    }
+ 11305	    caller_items = [
+ 11306	        (key, value)
+ 11307	        for key, value in (caller_query_items or [])
+ 11308	        if key.casefold() not in registered_keys
+ 11309	    ]
+ 11310	    caller_query = urllib.parse.urlencode(caller_items)
+ 11311	    outbound_query = parsed.query
+ 11312	    if caller_query:
+ 11313	        outbound_query = f"{outbound_query}&{caller_query}" if outbound_query else caller_query
+ 11314	
+ 11315	    return urllib.parse.urlunsplit(
+ 11316	        (parsed.scheme, parsed.netloc, outbound_path, outbound_query, parsed.fragment)
+ 11317	    )
+ 11318	
+--- auth_server/server.py:11718-11740 ---
+ 11718	        # only when the operator explicitly opted that name in.
+ 11719	        _merge_generic_upstream_headers(
+ 11720	            forward_headers,
+ 11721	            incoming_headers,
+ 11722	            vended_defaults,
+ 11723	            overridable_names,
+ 11724	        )
+ 11725	        # Never let the effective gateway credential (X-Authorization first,
+ 11726	        # otherwise standard Authorization) reach the backend through an
+ 11727	        # overridable Authorization slot.
+ 11728	        _assert_generic_authorization_not_gateway_cred(
+ 11729	            forward_headers,
+ 11730	            _effective_ingress_gateway_credential(request.headers),
+ 11731	        )
+ 11732	
+ 11733	    logger.info(
+ 11734	        "generic_proxy: type=%s path=/%s method=%s streaming=%s",
+ 11735	        entity_type,
+ 11736	        entity_path,
+ 11737	        request.method,
+ 11738	        streaming,
+ 11739	    )
+ 11740	
+--- registry/core/nginx_service.py:2464-2479,2536-2545 ---
+  2464	            The nginx location block string (with ``{{ROOT_PATH}}`` placeholder).
+  2465	        """
+  2466	        entity_path = path.strip("/")
+  2467	        proxy_target = f"{settings.auth_server_url.rstrip('/')}/proxy/{entity_type}/{entity_path}/"
+  2468	        # Client-facing location = {prefix}/{type}/{name} (auto-derived, never
+  2469	        # hand-entered). This is ONLY the outward path; the authz key is unchanged
+  2470	        # — it still keys off $generic_proxy_kind ($entity_path) below and the
+  2471	        # /proxy/{type}/{entity_path}/ proxy_pass, both of which use the FULL
+  2472	        # registered path. Changing this line does not invalidate existing scopes.
+  2473	        #
+  2474	        # Normalise to a trailing slash (issue #1501): a bare location prefix-matches
+  2475	        # unrelated routes (e.g. /gateway/skill/foobar), hijacking them into this
+  2476	        # entity's /validate auth subrequest. A trailing-slash location matches only
+  2477	        # the subtree and dedups exactly against the MCP/virtual location paths.
+  2478	        location_path = (
+  2479	            build_proxy_client_path(entity_type, path, settings.gateway_proxy_prefix).rstrip("/")
+  2536	        # SEPARATE upstream variable ($generic_backend_url), NOT $backend_url: keeps
+  2537	        # X-Resolved-Upstream empty on generic requests so the MCP token mint never
+  2538	        # fires and exactly one (generic-audience) token is issued per request.
+  2539	        set $generic_backend_url "{target_url}";
+  2540	        set $generic_proxy_kind "{entity_type}";
+  2541	        set $entity_path "{entity_path}";{streaming_directives}{upstream_auth_directive}
+  2542	        proxy_set_header X-Upstream-Url $generic_backend_url;
+  2543	
+  2544	        proxy_pass {proxy_target};
+  2545	        proxy_http_version 1.1;
+--- servers/openapi-mcp/guarded_transport.py:53-58,121-132 ---
+    53	
+    54	# A dot segment, plain or percent-encoded, between separators that may also be
+    55	# encoded. A backend that decodes the path could resolve it out of the target's
+    56	# base path, so such a URL is refused before any credential is attached.
+    57	_DOT_SEGMENT_RE: re.Pattern[str] = re.compile(r"(^|/|%2f)(\.|%2e){1,2}(/|%2f|$)", re.IGNORECASE)
+    58	_DEFAULT_PORTS: dict[str, int] = {"http": 80, "https": 443}
+   121	def _within_base(
+   122	    url: httpx2.URL,
+   123	    base: httpx2.URL,
+   124	) -> bool:
+   125	    """True when the URL keeps the base URL's origin and stays under its path."""
+   126	    if _origin(url) != _origin(base):
+   127	        return False
+   128	    raw_path = url.raw_path.split(b"?", 1)[0].decode("ascii", "replace")
+   129	    if _DOT_SEGMENT_RE.search(raw_path) or "\\" in raw_path or "%5c" in raw_path.lower():
+   130	        return False
+   131	    root = base.path.rstrip("/")
+   132	    return not root or url.path == root or url.path.startswith(root + "/")
+--- docs/design/gateway-generic-proxy.md:350-358 ---
+   350	  vault; the plaintext values leave the registry only over this hop.
+   351	- **Vend-time canonical-URL cross-check.** The vend re-verifies the forwarded
+   352	  `X-Internal-Token-Generic`, takes the entity identity and pinned upstream from the
+   353	  **signed claims (not the request body)**, and cross-checks the token's `upstream_url`
+   354	  against the entity's registered effective target on the **full canonical URL**
+   355	  (`normalize_url_identity`: scheme, host, effective port, path, query — not just
+   356	  origin). Credentials registered for `/v1` or one tenant query are never vended to
+   357	  `/v2` or another tenant on the same host, and a forged upstream marker cannot vend
+   358	  headers for an attacker-chosen host.

@@ -1,0 +1,4 @@
+2026-12-14 23:21:02,838 INFO HTTP Request: GET http://127.0.0.1:18082/v1/reports?fixed=operator "HTTP/1.1 200 OK"
+2026-12-14 23:21:02,856 INFO HTTP Request: GET http://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-14 23:21:02,873 INFO HTTP Request: GET http://127.0.0.1:18082/v1/%2E%2E/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-14 23:21:02,891 INFO HTTP Request: GET http://127.0.0.1:18082/v1/%252e%252e/admin?fixed=operator "HTTP/1.1 200 OK"

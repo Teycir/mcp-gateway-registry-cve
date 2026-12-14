@@ -1,0 +1,6 @@
+127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/reports HTTP/1.1" 200 58 "-" "-"
+127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/../admin HTTP/1.1" 404 162 "-" "-"
+127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/%2e%2e/admin HTTP/1.1" 404 162 "-" "-"
+127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/%252e%252e/admin HTTP/1.1" 200 61 "-" "-"
+127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/%252E%252E/admin HTTP/1.1" 200 61 "-" "-"
+127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/%25252e%25252e/admin HTTP/1.1" 200 72 "-" "-"

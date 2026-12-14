@@ -1,0 +1,75 @@
+{
+  "schema": "cve-repo-advisory/1",
+  "repo": "Teycir/mcp-gateway-registry-cve",
+  "as_of": "2026-12-14",
+  "source_of_truth": "This repository's own files and the local proof output. Null means not recorded here; never infer or invent a CVE ID, score or fixed version.",
+  "title": "mcp-gateway-registry: generic proxy encoded path traversal reaches sibling paths with stored upstream credentials (MCPGW-GP-01)",
+  "product": {
+    "name": "agentic-community/mcp-gateway-registry (generic proxy)",
+    "upstream": "https://github.com/agentic-community/mcp-gateway-registry"
+  },
+  "summary": "Generic-proxy path checks reject only literal `..` segments after ASGI decoding. A double-encoded dot segment (`%252e%252e`) becomes `%2e%2e` in `entity_path`, passes the token guard and outbound URL check, and is sent on the pinned host as `/v1/%2e%2e/admin`. A backend that normalizes dot segments resolves the request to `/admin` while the operator's stored upstream Authorization header is attached. Local end-to-end proof uses real nginx 1.24.0, uvicorn, httpx and guard/URL/header helpers extracted from the tested commit. Feature is off by default.",
+  "affected": "agentic-community/mcp-gateway-registry HEAD 426369ac0e3ac118181a105ae951700a4f590005 (1.40.0-10-g426369ac, 2026-12-14). Other versions sharing the generic-proxy guard code are not systematically verified. gateway_generic_proxy_enabled defaults to false.",
+  "fix_status": "No fix recorded; current HEAD still affected (code review + local end-to-end proof).",
+  "cwe": [
+    "CWE-22",
+    "CWE-441",
+    "CWE-863"
+  ],
+  "findings": [
+    {
+      "id": "MCPGW-GP-01",
+      "title": "Generic-proxy encoded path traversal reaches sibling paths on the target host with stored upstream credentials",
+      "severity": "High (configuration-dependent; feature off by default)",
+      "cvss_version": "3.1",
+      "cvss_score": 8.2,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N",
+      "cwe": [
+        "CWE-22",
+        "CWE-441",
+        "CWE-863"
+      ],
+      "cve": null,
+      "status": "Confirmed locally 2026-12-14; no vendor contact; no external report sent; no CVE requested",
+      "note": "Provisional score assumes a path-normalizing backend and sensitive sibling endpoints. Proof exercised GET /admin marker on a local mock backend; write/admin impact was not live-tested. Conservative read-only alternative: 7.1 CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:L/A:N. Requires gateway_generic_proxy_enabled=true, an authorized caller for a proxied entity with stored upstream headers and a path-scoped target URL, and a backend that decodes/normalizes dot segments."
+    }
+  ],
+  "cve": {
+    "ids": [],
+    "status": "None assigned or requested"
+  },
+  "related_cves": [],
+  "disclosure": "No vendor contact sent as of 2026-12-14. Target SECURITY.md asks for reports to aws-security@amazon.com; sending requires explicit user approval. Repository is local/private; no CNA, VulnCheck, VulDB or GitHub advisory submission filed. Contact record: disclosure/contact-log.md.",
+  "status": "Local end-to-end proof complete 2026-12-14; draft pack only; no external report sent; repository private/local.",
+  "notes": [
+    "The local harness extracts the real helper functions from the target HEAD; internal token signature/decode is stubbed and the registry vend returns a fixed synthetic operator header.",
+    "Literal and single-encoded dot paths are stopped at front nginx (404); double-encoded and mixed-case double-encoded paths reach backend /admin with the stored operator Authorization header.",
+    "OBS-01: generic_proxy logs request-derived entity_path without escaping at auth_server/server.py:11734; informational hardening note only."
+  ],
+  "files": {
+    "readme": "README.md",
+    "reports": [
+      "cve-submission/report_20261214_221605.md"
+    ],
+    "status_records": [
+      "PRIORITY.md"
+    ],
+    "poc": [
+      "pocs/"
+    ],
+    "evidence": [
+      "evidence/"
+    ],
+    "submission": [
+      "cve-submission/",
+      "submission/"
+    ],
+    "disclosure": [
+      "disclosure/"
+    ],
+    "assigned_cve_records": [],
+    "checksums": [
+      "evidence/SHA256SUMS.txt"
+    ]
+  }
+}

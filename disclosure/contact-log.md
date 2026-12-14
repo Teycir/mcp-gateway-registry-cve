@@ -1,0 +1,18 @@
+# Contact log — MCPGW-GP-01
+
+No vendor, CNA, broker or public contact has been sent as of 2026-12-14.
+
+| UTC | Direction | Party | Channel | Status | Evidence |
+|---|---|---|---|---|---|
+| — | — | `agentic-community/mcp-gateway-registry` security contact | `aws-security@amazon.com` (listed in target `SECURITY.md`) | Not contacted; sending requires explicit user approval | — |
+
+## Notes
+
+- The target repository's `SECURITY.md` asks reporters to contact AWS Security
+  at `aws-security@amazon.com`; it asks reporters not to open public GitHub
+  issues for security findings.
+- This repository is local/private. No remote is configured and no public
+  release has been made.
+- Keep all drafts in `disclosure/drafts/`; store sent messages in
+  `disclosure/sent/` and received replies in `disclosure/received/` if an
+  approved contact is made later.
