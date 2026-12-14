@@ -1,0 +1,88 @@
+From: Teycir <noreply@users.noreply.github.com>
+To: aws-security@amazon.com
+Subject: Security report: encoded path traversal in generic proxy bypasses path confinement with stored upstream credentials (MCPGW-GP-01)
+MIME-Version: 1.0
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 8bit
+
+Hello AWS Security team,
+
+I am reporting a path-confinement vulnerability in
+agentic-community/mcp-gateway-registry, which I believe falls under your
+security reporting policy (the repository's SECURITY.md directs reports to
+this address).
+
+== Summary ==
+
+The generic proxy's dot-segment guards only reject literal ".." path
+segments after ASGI decoding. A double-encoded dot segment
+("%252e%252e" in the client request) survives as "%2e%2e" in entity_path,
+passes both the token-time check (internal_request_token.py) and the
+handler check (server.py), and is placed on the pinned upstream URL as
+"/v1/%2e%2e/admin". The host-pin check (_assert_outbound_host_pinned)
+verifies scheme/host/port only, so the request is forwarded to the
+registered upstream with the operator's stored credential headers attached
+(vended by the real vend_generic_upstream_headers endpoint, which
+Fernet-decrypts them). A backend that decodes and normalizes dot segments
+(nginx verified; also reproduced on a Python http.server backend) resolves
+the escaped path outside the registered base path — e.g. to /admin — while
+retaining the operator credential.
+
+== Affected version ==
+
+Confirmed at commit 426369ac0e3ac118181a105ae951700a4f590005
+(1.40.0-10-g426369ac, 2026-12-14). gateway_generic_proxy_enabled defaults to
+false; exploitation additionally requires an authorized caller for a proxied
+entity with stored upstream headers on an HTTPS, path-scoped target, and a
+backend that normalizes encoded dot segments.
+
+== Impact (demonstrated locally) ==
+
+Using only real target code (JWT mint/verify, vend endpoint, Fernet decrypt,
+URL guards, nginx normalization, httpx) with MongoDB and the jti replay
+store substituted by equivalent in-memory infrastructure:
+
+- Traversal requests reach credential-gated sibling paths with the real
+  vended X-API-Key (403 without it).
+- A stateful synthetic backend proves actual modification: POST through
+  the escaped path persists an item, DELETE removes it — both verified by
+  independent re-reads.
+- A credential-privilege ladder (admin / read-only / no stored credential)
+  shows impact is bounded by the stored credential's privileges.
+- 19-case regression matrix covers literal, single/double/triple encoding,
+  mixed case, encoded slash, backslash, multi-traversal, POST/DELETE.
+
+Provisional CVSS 3.1: 8.2 (AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N); conservative
+read-only alternative 7.1. The backend in the proof is synthetic; real-world
+severity depends on deployment configuration.
+
+== Proof of concept ==
+
+Full pack (advisory, reports, harness, checksummed evidence):
+https://github.com/Teycir/mcp-gateway-registry-cve
+
+Reproduce with: ./pocs/run_local_proof.sh (loopback-only, no remote target,
+synthetic credentials). Evidence integrity: evidence/SHA256SUMS.txt
+(21 entries, all verified).
+
+== Suggested remediation ==
+
+Reject dot segments in plain and percent-encoded forms (including
+double/mixed encodings), encoded slashes/backslashes, and literal
+backslashes in verify_generic_proxy_token and
+_build_generic_outbound_url; enforce a canonical base-path boundary check
+on the final outbound path (the project already implements this pattern in
+servers/openapi-mcp/guarded_transport.py); fail closed on ambiguous
+encoding; add regression tests for the encodings above.
+
+== Disclosure ==
+
+I am happy to coordinate disclosure timing with you and can provide
+additional detail or test against a staging deployment if helpful. Please
+let me know your preferred process and timeline. I have not published
+anything beyond the public research repository linked above and will avoid
+further public commentary until we agree on disclosure.
+
+Regards,
+Teycir
+https://github.com/Teycir
