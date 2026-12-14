@@ -3,39 +3,60 @@
 Local end-to-end proof for the generic-proxy encoded path traversal in
 `agentic-community/mcp-gateway-registry`.
 
-Run only against a local copy of the target repository:
+## Run
 
 ```bash
 cd /home/teycir/Repos/mcp-gateway-registry-cve
 ./pocs/run_local_proof.sh
 ```
 
-The script:
+This is the only required command. It prepares the target checkout, Python
+packages, nginx, harness and ports as needed, then checks the result.
 
-- extracts the real guard, URL-building, and header-merging functions from
-  `../mcp-gateway-registry` at the tested commit into `$WORKDIR/hop_app.py`
-  (default work directory: `/tmp/mcp-gateway-registry-proof`);
-- starts a local FastAPI/uvicorn auth-hop on `127.0.0.1:18081`;
-- starts two local nginx instances: a front proxy on `127.0.0.1:18080` that
-  mirrors `_create_generic_proxy_block()`, and a backend on `127.0.0.1:18082`
-  that normalizes request paths;
-- sends raw HTTP requests (no client-side path normalization), including the
-  literal, single-encoded, double-encoded, mixed-case, and triple-encoded
-  control cases;
-- writes `proof-output.txt`, `hop-records.jsonl`, and access logs into
-  `$WORKDIR`.
+What the script does:
 
-If nginx is missing, the script downloads the Ubuntu nginx package locally with
-`apt-get download nginx` and extracts it into `$WORKDIR/nginxroot` with
-`dpkg-deb -x`. It needs no root access and does not install system packages.
+- Uses the sibling checkout at `../mcp-gateway-registry`. If it is missing, it
+  clones `https://github.com/agentic-community/mcp-gateway-registry.git` into
+  `$WORKDIR/target-repo` and checks out the tested commit
+  `426369ac0e3ac118181a105ae951700a4f590005`.
+- Checks for `fastapi`, `uvicorn`, `httpx`, `pydantic` and `jwt`. If they are
+  missing, it creates `$WORKDIR/venv` and installs `requirements.txt` with `uv`
+  or `python3 -m venv` plus `pip`. It does not change the system Python.
+- Uses system nginx, the cached binary in `$WORKDIR/nginxroot`, or downloads
+  the Ubuntu package with `apt-get download nginx` and extracts it with
+  `dpkg-deb -x`. No root access is needed.
+- Checks that the three loopback ports are free before starting.
+- Extracts the real guard, URL-building, and header-merging functions from
+  the target checkout into `$WORKDIR/hop_app.py`.
+- Starts a local FastAPI/uvicorn auth hop and two nginx instances: a front
+  proxy that mirrors `_create_generic_proxy_block()`, and a backend that
+  normalizes request paths.
+- Sends raw HTTP requests without client-side path normalization for the
+  baseline, literal, single-encoded, double-encoded, mixed-case, and
+  triple-encoded cases.
+- Stops all processes, writes `proof-output.txt`, `hop-records.jsonl` and
+  logs to `$WORKDIR`, and verifies the expected result. It exits non-zero if
+  the exploit or controls do not match.
 
-Environment overrides:
+## Options
 
-- `REPO_DIR` — path to the target checkout (default: `../mcp-gateway-registry`)
-- `WORKDIR` — scratch and output directory (default: `/tmp/mcp-gateway-registry-proof`)
-- `NGINX_BIN` — path to an nginx binary (default: system `nginx`, cached
-  extracted binary, or local download)
+| Variable | Default | Purpose |
+|---|---|---|
+| `REPO_DIR` | `../mcp-gateway-registry` | Target checkout |
+| `WORKDIR` | `/tmp/mcp-gateway-registry-proof` | Scratch and output directory |
+| `FRONT_PORT` | `18080` | Local front nginx port |
+| `HOP_PORT` | `18081` | Local auth-hop port |
+| `BACKEND_PORT` | `18082` | Local backend nginx port |
+| `NGINX_BIN` | auto | Use a specific nginx binary |
+| `FORCE_LOCAL_VENV` | `0` | Set to `1` to test the local venv path |
+| `AUTO_CLONE` | `1` | Set to `0` to fail when the target checkout is missing |
 
-The target `gateway_generic_proxy_enabled` setting is off by default. This
-pack proves the path-confinement bug in isolation with a synthetic entity and a
+## Files
+
+- `run_local_proof.sh` — one-command runner and automatic result checker
+- `make_harness.py` — extracts target helpers and writes the local app and configs
+- `requirements.txt` — Python packages used when a local venv is needed
+
+The target `gateway_generic_proxy_enabled` setting is off by default. This pack
+proves the path-confinement bug in isolation with a synthetic entity and a
 synthetic stored credential; it does not contact a remote deployment.

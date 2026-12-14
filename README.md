@@ -184,29 +184,60 @@ and httpx request-target behavior are real.
 
 ## Reproduce
 
-Prerequisites: Python 3 with `fastapi`, `uvicorn`, `httpx`, `pydantic`, `PyJWT`
-and their dependencies; a local checkout of
-`agentic-community/mcp-gateway-registry` at `../mcp-gateway-registry`; and a
-local nginx. If nginx is missing, the script downloads the Ubuntu package with
-`apt-get download nginx` and extracts it into the work directory with
-`dpkg-deb -x` (no root).
+### One command
 
 ```bash
 cd /home/teycir/Repos/mcp-gateway-registry-cve
 ./pocs/run_local_proof.sh
 ```
 
-Options:
+The script prepares everything it needs:
+
+1. Uses the sibling checkout at `../mcp-gateway-registry`, or clones
+   `agentic-community/mcp-gateway-registry` at the tested commit
+   `426369ac0e3ac118181a105ae951700a4f590005` into `$WORKDIR/target-repo` if
+   that checkout is missing.
+2. Uses the current Python if it already has FastAPI, uvicorn, httpx, pydantic
+   and PyJWT. If not, it creates a local virtual environment in `$WORKDIR/venv`
+   and installs `pocs/requirements.txt` with `uv` or `pip`. It does not modify
+   the system Python.
+3. Uses system nginx, a cached local copy, or downloads the Ubuntu nginx package
+   with `apt-get download nginx` and extracts it into `$WORKDIR/nginxroot` with
+   `dpkg-deb -x`. It needs no root access.
+4. Checks that loopback ports 18080, 18081 and 18082 are free.
+5. Builds the harness from the real target helper functions, starts the local
+   auth hop and both nginx instances, sends six raw requests, stops all
+   processes, and checks the expected result automatically.
+
+Expected final lines:
+
+```text
+[+] PROOF OK: 2 escaped request(s) reached /admin with the stored operator credential.
+[+] Output saved in /tmp/mcp-gateway-registry-proof
+```
+
+The script exits non-zero if a required check fails. Full output is printed and
+saved to `$WORKDIR/proof-output.txt` together with logs and hop records.
+
+### Options
 
 ```bash
 REPO_DIR=/path/to/mcp-gateway-registry \
 WORKDIR=/tmp/mcp-gateway-registry-proof \
+FRONT_PORT=28080 HOP_PORT=28081 BACKEND_PORT=28082 \
 NGINX_BIN=/path/to/nginx \
 ./pocs/run_local_proof.sh
 ```
 
-The script binds only `127.0.0.1` ports 18080, 18081 and 18082 and stops all
-processes on exit. Expected exploit line:
+- `REPO_DIR` — target checkout (default: sibling `../mcp-gateway-registry`)
+- `WORKDIR` — scratch/output directory (default: `/tmp/mcp-gateway-registry-proof`)
+- `FRONT_PORT`, `HOP_PORT`, `BACKEND_PORT` — loopback ports; must be different
+- `NGINX_BIN` — nginx binary; if empty the script finds or downloads nginx
+- `FORCE_LOCAL_VENV=1` — force the local Python environment path
+- `AUTO_CLONE=0` — fail instead of cloning if the target checkout is missing
+
+The script binds only `127.0.0.1` and does not contact a remote deployment.
+Expected exploit excerpt:
 
 ```text
 CASE double-encoded: GET /gateway/skill/proxy-demo/%252e%252e/admin

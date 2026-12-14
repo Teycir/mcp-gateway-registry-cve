@@ -43,6 +43,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=str(default_repo), help="path to mcp-gateway-registry checkout")
     ap.add_argument("--workdir", default="/tmp/mcp-gateway-registry-proof", help="scratch proof directory")
+    ap.add_argument("--front-port", type=int, default=18080, help="local front nginx port")
+    ap.add_argument("--hop-port", type=int, default=18081, help="local auth-hop port")
+    ap.add_argument("--backend-port", type=int, default=18082, help="local backend nginx port")
     args = ap.parse_args()
     repo = Path(args.repo).resolve()
     out = Path(args.workdir).resolve()
@@ -82,7 +85,7 @@ logging.basicConfig(filename=WORKDIR + "/hop.log", level=logging.INFO,
 CLAIMS = {
     "entity_type": "skill",
     "server": "skills/proxy-demo",
-    "upstream_url": "http://127.0.0.1:18082/v1?fixed=operator",
+    "upstream_url": "http://127.0.0.1:__BACKEND_PORT__/v1?fixed=operator",
     "method": "GET",
     "streaming": False,
     "has_upstream_auth": True,
@@ -99,7 +102,12 @@ def _decode_internal_token(token, audience=None):
         raise pyjwt.InvalidTokenError("invalid local proof token")
     return dict(CLAIMS)
 '''
-    header = header.replace("__WORKDIR__", str(out))
+    def render(template: str) -> str:
+        return (template.replace("__WORKDIR__", str(out))
+                .replace("__FRONT_PORT__", str(args.front_port))
+                .replace("__HOP_PORT__", str(args.hop_port))
+                .replace("__BACKEND_PORT__", str(args.backend_port)))
+    header = render(header)
     parts = [header, "\n# --- extracted from auth_server/server.py ---\n"]
     parts.append(ast.unparse(ast.Module(body=server_nodes, type_ignores=[])))
     parts.append("\n# --- extracted from auth_server/internal_request_token.py ---\n")
@@ -158,9 +166,9 @@ async def proof_last():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=18081, log_level="warning")
+    uvicorn.run(app, host="127.0.0.1", port=__HOP_PORT__, log_level="warning")
 ''')
-    (out / "hop_app.py").write_text("".join(parts))
+    (out / "hop_app.py").write_text(render("".join(parts)))
 
     front = r'''
 worker_processes 1;
@@ -175,15 +183,15 @@ http {
     uwsgi_temp_path __WORKDIR__/nginx-temp/front-uwsgi;
     scgi_temp_path __WORKDIR__/nginx-temp/front-scgi;
     server {
-        listen 127.0.0.1:18080;
+        listen 127.0.0.1:__FRONT_PORT__;
         # Same shape as NginxConfigService._create_generic_proxy_block():
         # location /gateway/skill/proxy-demo/ and proxy_pass with a URI.
         location /gateway/skill/proxy-demo/ {
-            set $generic_backend_url "http://127.0.0.1:18082/v1?fixed=operator";
+            set $generic_backend_url "http://127.0.0.1:__BACKEND_PORT__/v1?fixed=operator";
             set $generic_proxy_kind "skill";
             set $entity_path "skills/proxy-demo";
             proxy_set_header X-Upstream-Url $generic_backend_url;
-            proxy_pass http://127.0.0.1:18081/proxy/skill/skills/proxy-demo/;
+            proxy_pass http://127.0.0.1:__HOP_PORT__/proxy/skill/skills/proxy-demo/;
             proxy_http_version 1.1;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
@@ -195,7 +203,8 @@ http {
         }
     }
 }
-'''.replace("__WORKDIR__", str(out))
+'''
+    front = render(front)
     (out / "front.conf").write_text(front)
 
     backend = r'''
@@ -212,7 +221,7 @@ http {
     uwsgi_temp_path __WORKDIR__/nginx-temp/back-uwsgi;
     scgi_temp_path __WORKDIR__/nginx-temp/back-scgi;
     server {
-        listen 127.0.0.1:18082;
+        listen 127.0.0.1:__BACKEND_PORT__;
         location /admin {
             add_header X-Backend-Section "admin" always;
             add_header X-Seen-Uri $uri always;
@@ -233,7 +242,8 @@ http {
         }
     }
 }
-'''.replace("__WORKDIR__", str(out))
+'''
+    backend = render(backend)
     (out / "backend.conf").write_text(backend)
     print(f"built harness in {out} from {repo}")
 
