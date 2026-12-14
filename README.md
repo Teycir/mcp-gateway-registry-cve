@@ -56,8 +56,8 @@ Public repository: <https://github.com/Teycir/mcp-gateway-registry-cve>.
 | 2026-12-15T00:55Z | Repository made public on GitHub with description, topics and tag `v0.3.2` (frozen disclosure candidate) | <https://github.com/Teycir/mcp-gateway-registry-cve> |
 | 2026-12-15T00:50Z | v0.3.2: advisory wording corrections — "identical" backend claim narrowed (multi-traversal diverges: nginx 400 vs python /admin), local paths scrubbed from public docs; technical proof frozen | `cve-submission/advisory.md`, `cve-submission/report_20261215_v031.md` |
 
-No vendor notification, CVE request, public release or external report has been
-sent.
+Vendor disclosure email sent to `aws-security@amazon.com` on 2026-12-15;
+awaiting response. No CVE request or CNA submission has been filed.
 
 ## Vulnerabilities found
 
@@ -339,15 +339,15 @@ REPO_DIR=/path/to/mcp-gateway-registry ./pocs/check_path_guards.py
 | Feature flag | `gateway_generic_proxy_enabled` (default `false`) |
 | Proof environment | Ubuntu 24.04.5 LTS, Python 3.12.3, nginx 1.24.0 (Ubuntu), local loopback only |
 | Scope | Source review + local end-to-end proof; no remote deployment tested |
-| Status | Confirmed locally; draft pack; no external report sent |
+| Status | Confirmed locally; frozen at v0.3.2; disclosure email sent 2026-12-15, awaiting vendor response |
 | Finding ID | `MCPGW-GP-01` |
 | CVE | none assigned or requested |
 
 ## Disclosure status
 
-No vendor notification has been sent. The target repository's `SECURITY.md`
-asks for reports to `aws-security@amazon.com`; sending any report requires
-explicit user approval. This repository is public on GitHub at
+The target repository's `SECURITY.md` directs reports to
+`aws-security@amazon.com`. The disclosure email was sent on 2026-12-15;
+awaiting vendor response. This repository is public on GitHub at
 <https://github.com/Teycir/mcp-gateway-registry-cve>.
 No CVE, GHSA, CNA case or vendor acknowledgement exists.
 See [`disclosure/contact-log.md`](disclosure/contact-log.md).

@@ -10,7 +10,7 @@ Entry point for agents working with `mcp-gateway-registry-cve`. Machine-readable
 - **Affected:** `agentic-community/mcp-gateway-registry` HEAD `426369ac0e3ac118181a105ae951700a4f590005` (`1.40.0-10-g426369ac`, 2026-12-14). Other versions sharing the generic-proxy guard code are not systematically verified. `gateway_generic_proxy_enabled` defaults to `false`.
 - **Fix status:** No fix recorded; current HEAD still affected (code review + local end-to-end proof).
 - **CVE:** none assigned or requested.
-- **Disclosure:** No vendor notification sent. Target `SECURITY.md` asks for reports to `aws-security@amazon.com`; do not send without explicit user approval. Repository is public on GitHub at https://github.com/Teycir/mcp-gateway-registry-cve (made public 2026-12-15).
+- **Disclosure:** Disclosure email sent to `aws-security@amazon.com` 2026-12-15 (per target `SECURITY.md`); awaiting response. Repository is public on GitHub at https://github.com/Teycir/mcp-gateway-registry-cve (made public 2026-12-15).
 - **Status:** Confirmed locally 2026-12-15 (v0.3.2: real `vend_generic_upstream_headers` + stateful backend proving actual state mutation + credential-privilege ladder, reproduced on two backend implementations); local proof only; no remote deployment tested; GitHub repository created private 2026-12-14T23:05:51Z, made public 2026-12-15.
 
 ## Findings
@@ -48,7 +48,7 @@ Do not edit, rename or regenerate evidence files covered by the checksum manifes
 ## Rules
 
 - `advisory.json` and this repository's files are the source of truth for CVE ID, CVSS and status. A null or empty CVE means none is recorded here. Never infer or invent a CVE ID or score.
-- The repository is public as of 2026-12-15; still do not send vendor emails, CNA submissions or additional public posts without explicit user approval. vendor emails, CNA submissions or public posts without explicit user approval.
+- The repository is public as of 2026-12-15; do not send further vendor emails, CNA submissions or additional public posts without explicit user approval. vendor emails, CNA submissions or public posts without explicit user approval.
 - No remote or live testing against third-party deployments. The PoCs in `pocs/` bind loopback only and use synthetic data and a synthetic operator credential.
 - Do not claim that the target's default configuration is exploitable: generic proxy is disabled by default and requires stored upstream headers on a path-scoped target.
 - Do not edit, rename or regenerate files covered by a checksum manifest, or archived/sent disclosure material (`disclosure/`).

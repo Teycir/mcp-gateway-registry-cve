@@ -1,11 +1,11 @@
 # Contact log — MCPGW-GP-01
 
-No vendor, CNA or broker contact has been sent as of 2026-12-15. The research
+Vendor contact sent 2026-12-15; awaiting response. No CNA or broker contact. The research
 repository itself was made public on GitHub on 2026-12-15 (see notes).
 
 | UTC | Direction | Party | Channel | Status | Evidence |
 |---|---|---|---|---|---|
-| — | — | `agentic-community/mcp-gateway-registry` security contact | `aws-security@amazon.com` (listed in target `SECURITY.md`) | Draft prepared in `drafts/mcpgw-gp-01-disclosure-draft.eml`; NOT sent — requires explicit user approval | `disclosure/drafts/mcpgw-gp-01-disclosure-draft.eml` |
+| 2026-12-15 | outbound | `agentic-community/mcp-gateway-registry` security contact | email to `aws-security@amazon.com` (per target `SECURITY.md`) | SENT by reporter; awaiting response | `disclosure/sent/mcpgw-gp-01-disclosure-sent.eml` |
 
 ## Notes
 
