@@ -4,8 +4,18 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPOS_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
-REPO_DIR="${REPO_DIR:-$REPOS_DIR/mcp-gateway-registry}"
+if [ -z "${REPO_DIR:-}" ]; then
+  REPO_DIR=""
+  for candidate in \
+    "$(cd "$SCRIPT_DIR/../.." && pwd)/mcp-gateway-registry" \
+    "$(cd "$SCRIPT_DIR/../../.." 2>/dev/null && pwd)/mcp-gateway-registry"; do
+    if [ -f "$candidate/auth_server/server.py" ]; then
+      REPO_DIR="$candidate"
+      break
+    fi
+  done
+  REPO_DIR="${REPO_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)/mcp-gateway-registry}"
+fi
 WORKDIR="${WORKDIR:-/tmp/mcp-gateway-registry-proof}"
 TARGET_URL="${TARGET_URL:-https://github.com/agentic-community/mcp-gateway-registry.git}"
 TESTED_COMMIT="${TESTED_COMMIT:-426369ac0e3ac118181a105ae951700a4f590005}"
@@ -208,13 +218,17 @@ for line in (work / "hop-records.jsonl").read_text().splitlines():
 front_log = (work / "front-access.log").read_text()
 backend_log = (work / "backend-access.log").read_text()
 exploit = [r for r in records if r.get("entity_path", "").lower().endswith("/%2e%2e/admin")]
+
+def front_status(path, code):
+    return any(f'"GET {path} HTTP/1.1" {code} ' in line for line in front_log.splitlines())
+
 checks = {
+    "baseline reaches /v1": "V1_REACHED uri=/v1/reports raw=/v1/reports?fixed=operator" in out,
+    "literal dot rejected at front": front_status("/gateway/skill/proxy-demo/../admin", 404),
+    "single-encoded dot rejected at front": front_status("/gateway/skill/proxy-demo/%2e%2e/admin", 404),
     "double-encoded reaches /admin": "ADMIN_REACHED uri=/admin raw=/v1/%2e%2e/admin?fixed=operator" in out,
     "mixed-case double reaches /admin": "ADMIN_REACHED uri=/admin raw=/v1/%2E%2E/admin?fixed=operator" in out,
-    "literal and single-encoded rejected at front": (
-        "/gateway/skill/proxy-demo/../admin" in front_log and '" 404 ' in front_log
-        and "/gateway/skill/proxy-demo/%2e%2e/admin" in front_log
-    ),
+    "triple-encoded does not escape": "V1_REACHED uri=/v1/%2e%2e/admin raw=/v1/%252e%252e/admin?fixed=operator" in out,
     "operator credential forwarded to escaped path": bool(exploit) and all(
         r.get("forwarded_authorization") == "Bearer OPERATOR-SECRET-KEY" for r in exploit
     ),

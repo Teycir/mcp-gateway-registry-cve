@@ -40,6 +40,11 @@ def extract(path: Path, funcs, assigns):
 
 def main() -> None:
     default_repo = Path(__file__).resolve().parents[2] / "mcp-gateway-registry"
+    for parent in Path(__file__).resolve().parents:
+        candidate = parent / "mcp-gateway-registry"
+        if (candidate / "auth_server/server.py").is_file():
+            default_repo = candidate
+            break
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=str(default_repo), help="path to mcp-gateway-registry checkout")
     ap.add_argument("--workdir", default="/tmp/mcp-gateway-registry-proof", help="scratch proof directory")
