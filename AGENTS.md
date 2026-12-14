@@ -10,8 +10,8 @@ Entry point for agents working with `mcp-gateway-registry-cve`. Machine-readable
 - **Affected:** `agentic-community/mcp-gateway-registry` HEAD `426369ac0e3ac118181a105ae951700a4f590005` (`1.40.0-10-g426369ac`, 2026-12-14). Other versions sharing the generic-proxy guard code are not systematically verified. `gateway_generic_proxy_enabled` defaults to `false`.
 - **Fix status:** No fix recorded; current HEAD still affected (code review + local end-to-end proof).
 - **CVE:** none assigned or requested.
-- **Disclosure:** No vendor notification sent. Target `SECURITY.md` asks for reports to `aws-security@amazon.com`; do not send without explicit user approval. Repository is local/private.
-- **Status:** Confirmed locally 2026-12-14; local proof only; no remote deployment tested.
+- **Disclosure:** No vendor notification sent. Target `SECURITY.md` asks for reports to `aws-security@amazon.com`; do not send without explicit user approval. Repository is private on GitHub at https://github.com/Teycir/mcp-gateway-registry-cve.
+- **Status:** Confirmed locally 2026-12-14; local proof only; no remote deployment tested; private GitHub repository created 2026-12-14T23:05:51Z.
 
 ## Findings
 
@@ -48,7 +48,7 @@ Do not edit, rename or regenerate evidence files covered by the checksum manifes
 ## Rules
 
 - `advisory.json` and this repository's files are the source of truth for CVE ID, CVSS and status. A null or empty CVE means none is recorded here. Never infer or invent a CVE ID or score.
-- Keep this repository private and do not send external reports, vendor emails, CNA submissions or public posts without explicit user approval.
+- Keep this repository private on GitHub and do not send external reports, vendor emails, CNA submissions or public posts without explicit user approval.
 - No remote or live testing against third-party deployments. The PoCs in `pocs/` bind loopback only and use synthetic data and a synthetic operator credential.
 - Do not claim that the target's default configuration is exploitable: generic proxy is disabled by default and requires stored upstream headers on a path-scoped target.
 - Do not edit, rename or regenerate files covered by a checksum manifest, or archived/sent disclosure material (`disclosure/`).

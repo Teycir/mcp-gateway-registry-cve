@@ -8,8 +8,22 @@ Verified against repository HEAD `426369ac0e3ac118181a105ae951700a4f590005`
 the real guard/URL/header helpers extracted from HEAD. No remote deployment was
 tested and no vendor report was sent.
 
+Private repository: <https://github.com/Teycir/mcp-gateway-registry-cve>.
+
+## Index
+
+| Item | Entry point |
+|---|---|
+| Finding | `MCPGW-GP-01` — generic-proxy encoded path traversal with stored upstream credentials |
+| Draft advisory | [`cve-submission/advisory.md`](cve-submission/advisory.md) |
+| One-command proof | [`pocs/run_local_proof.sh`](pocs/run_local_proof.sh) |
+| Timeline | [Timeline](#timeline) |
+| Evidence | [`evidence/`](evidence/) · [`evidence/proof-output.txt`](evidence/proof-output.txt) |
+| Disclosure status | [Disclosure status](#disclosure-status) · [`disclosure/contact-log.md`](disclosure/contact-log.md) |
+
 ## Contents
 
+- [Index](#index)
 - [Contents](#contents)
 - [Timeline](#timeline)
 - [Vulnerabilities found](#vulnerabilities-found)
@@ -33,6 +47,7 @@ tested and no vendor report was sent.
 | 2026-12-14T15:46:40-05:00 | Audited target HEAD `426369ac0e3ac118181a105ae951700a4f590005` (`1.40.0-10-g426369ac`) | `evidence/source_snippets.txt` |
 | 2026-12-14T22:09Z–22:10Z | First local end-to-end proof with nginx 1.24.0, uvicorn and the extracted repository helpers | `evidence/proof-output.txt` |
 | 2026-12-14T22:21Z | Clean reproducible proof rerun from `pocs/run_local_proof.sh` | `evidence/proof-output.txt`, `evidence/hop-records.jsonl` |
+| 2026-12-14T23:05:51Z | Private GitHub repository `Teycir/mcp-gateway-registry-cve` created with description and topics; proof pack pushed to the private remote | <https://github.com/Teycir/mcp-gateway-registry-cve> |
 
 No vendor notification, CVE request, public release or external report has been
 sent.
@@ -264,8 +279,9 @@ ADMIN_REACHED uri=/admin raw=/v1/%2e%2e/admin?fixed=operator
 
 No vendor notification has been sent. The target repository's `SECURITY.md`
 asks for reports to `aws-security@amazon.com`; sending any report requires
-explicit user approval. This repository is local/private and has no public
-remote configured. No CVE, GHSA, CNA case or vendor acknowledgement exists.
+explicit user approval. This repository is private on GitHub at
+<https://github.com/Teycir/mcp-gateway-registry-cve>; it has no public remote.
+No CVE, GHSA, CNA case or vendor acknowledgement exists.
 See [`disclosure/contact-log.md`](disclosure/contact-log.md).
 
 ## Evidence

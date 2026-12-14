@@ -39,12 +39,13 @@
     "status": "None assigned or requested"
   },
   "related_cves": [],
-  "disclosure": "No vendor contact sent as of 2026-12-14. Target SECURITY.md asks for reports to aws-security@amazon.com; sending requires explicit user approval. Repository is local/private; no CNA, VulnCheck, VulDB or GitHub advisory submission filed. Contact record: disclosure/contact-log.md.",
-  "status": "Local end-to-end proof complete 2026-12-14; draft pack only; no external report sent; repository private/local.",
+  "disclosure": "No vendor contact sent as of 2026-12-14. Target SECURITY.md asks for reports to aws-security@amazon.com; sending requires explicit user approval. Repository is private on GitHub at https://github.com/Teycir/mcp-gateway-registry-cve; no CNA, VulnCheck, VulDB or GitHub advisory submission filed. Contact record: disclosure/contact-log.md.",
+  "status": "Local end-to-end proof complete 2026-12-14; draft pack only; no external report sent; repository private on GitHub.",
   "notes": [
     "The local harness extracts the real helper functions from the target HEAD; internal token signature/decode is stubbed and the registry vend returns a fixed synthetic operator header.",
     "Literal and single-encoded dot paths are stopped at front nginx (404); double-encoded and mixed-case double-encoded paths reach backend /admin with the stored operator Authorization header.",
-    "OBS-01: generic_proxy logs request-derived entity_path without escaping at auth_server/server.py:11734; informational hardening note only."
+    "OBS-01: generic_proxy logs request-derived entity_path without escaping at auth_server/server.py:11734; informational hardening note only.",
+    "Private GitHub repository created 2026-12-14T23:05:51Z at https://github.com/Teycir/mcp-gateway-registry-cve with description and topics; no public release."
   ],
   "files": {
     "readme": "README.md",
