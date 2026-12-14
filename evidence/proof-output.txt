@@ -2,17 +2,33 @@
 CASE baseline: GET /gateway/skill/proxy-demo/reports
 HTTP/1.1 200 OK
 Server: nginx/1.24.0 (Ubuntu)
-Date: Mon, 14 Dec 2026 22:21:02 GMT
-Content-Type: text/plain; charset=utf-8
-Content-Length: 58
+Date: Mon, 14 Dec 2026 23:40:47 GMT
+Content-Type: text/plain
+Content-Length: 69
 Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
 
-V1_REACHED uri=/v1/reports raw=/v1/reports?fixed=operator
+V1_REACHED uri=/v1/reports raw=/v1/reports?fixed=operator method=GET
+======================================================================
+CASE baseline-query: GET /gateway/skill/proxy-demo/reports?probe=caller-item
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:47 GMT
+Content-Type: text/plain
+Content-Length: 87
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+V1_REACHED uri=/v1/reports raw=/v1/reports?fixed=operator&probe=caller-item method=GET
 ======================================================================
 CASE literal-dot: GET /gateway/skill/proxy-demo/../admin
 HTTP/1.1 404 Not Found
 Server: nginx/1.24.0 (Ubuntu)
-Date: Mon, 14 Dec 2026 22:21:02 GMT
+Date: Mon, 14 Dec 2026 23:40:47 GMT
 Content-Type: text/html
 Content-Length: 162
 Connection: close
@@ -28,7 +44,7 @@ Connection: close
 CASE single-encoded: GET /gateway/skill/proxy-demo/%2e%2e/admin
 HTTP/1.1 404 Not Found
 Server: nginx/1.24.0 (Ubuntu)
-Date: Mon, 14 Dec 2026 22:21:02 GMT
+Date: Mon, 14 Dec 2026 23:40:47 GMT
 Content-Type: text/html
 Content-Length: 162
 Connection: close
@@ -44,47 +60,365 @@ Connection: close
 CASE double-encoded: GET /gateway/skill/proxy-demo/%252e%252e/admin
 HTTP/1.1 200 OK
 Server: nginx/1.24.0 (Ubuntu)
-Date: Mon, 14 Dec 2026 22:21:02 GMT
-Content-Type: text/plain; charset=utf-8
-Content-Length: 61
+Date: Mon, 14 Dec 2026 23:40:47 GMT
+Content-Type: application/json
+Content-Length: 121
 Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
 
-ADMIN_REACHED uri=/admin raw=/v1/%2e%2e/admin?fixed=operator
+{"synthetic_admin_records": [{"id": "USR-0001", "role": "admin"}, {"id": "USR-0002", "role": "admin"}], "uri": "/admin"}
 ======================================================================
 CASE mixed-double: GET /gateway/skill/proxy-demo/%252E%252E/admin
 HTTP/1.1 200 OK
 Server: nginx/1.24.0 (Ubuntu)
-Date: Mon, 14 Dec 2026 22:21:02 GMT
-Content-Type: text/plain; charset=utf-8
-Content-Length: 61
+Date: Mon, 14 Dec 2026 23:40:47 GMT
+Content-Type: application/json
+Content-Length: 121
 Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
 
-ADMIN_REACHED uri=/admin raw=/v1/%2E%2E/admin?fixed=operator
+{"synthetic_admin_records": [{"id": "USR-0001", "role": "admin"}, {"id": "USR-0002", "role": "admin"}], "uri": "/admin"}
 ======================================================================
 CASE triple-encoded: GET /gateway/skill/proxy-demo/%25252e%25252e/admin
 HTTP/1.1 200 OK
 Server: nginx/1.24.0 (Ubuntu)
-Date: Mon, 14 Dec 2026 22:21:02 GMT
-Content-Type: text/plain; charset=utf-8
-Content-Length: 72
+Date: Mon, 14 Dec 2026 23:40:47 GMT
+Content-Type: text/plain
+Content-Length: 83
 Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
 
-V1_REACHED uri=/v1/%2e%2e/admin raw=/v1/%252e%252e/admin?fixed=operator
+V1_REACHED uri=/v1/%2e%2e/admin raw=/v1/%252e%252e/admin?fixed=operator method=GET
+======================================================================
+CASE encoded-slash: GET /gateway/skill/proxy-demo/%252e%252e%252fadmin
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:47 GMT
+Content-Type: application/json
+Content-Length: 121
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+{"synthetic_admin_records": [{"id": "USR-0001", "role": "admin"}, {"id": "USR-0002", "role": "admin"}], "uri": "/admin"}
+======================================================================
+CASE backslash: GET /gateway/skill/proxy-demo/%252e%252e%255cadmin
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: text/plain
+Content-Length: 73
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+V1_REACHED uri=/v1/..\admin raw=/v1/..%5Cadmin?fixed=operator method=GET
+======================================================================
+CASE multi-traversal: GET /gateway/skill/proxy-demo/%252e%252e%252f%252e%252e%252fadmin
+HTTP/1.1 400 Bad Request
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: text/html
+Content-Length: 166
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+<html>
+<head><title>400 Bad Request</title></head>
+<body>
+<center><h1>400 Bad Request</h1></center>
+<hr><center>nginx/1.24.0 (Ubuntu)</center>
+</body>
+</html>
+======================================================================
+CASE state-read-before: GET /gateway/skill/proxy-demo/%252e%252e/admin/items
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: application/json
+Content-Length: 109
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+{"items": [{"id": "USR-0001", "role": "admin"}, {"id": "USR-0002", "role": "admin"}], "uri": "/admin/items"}
+======================================================================
+CASE post-traversal: POST /gateway/skill/proxy-demo/%252e%252e/admin/items
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: application/json
+Content-Length: 161
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+{"synthetic_admin_write": "state_changed", "method": "POST", "uri": "/admin/items", "item": {"id": "PWN-001", "role": "admin", "note": "SYNTHETIC-STATE-ENTRY"}}
+======================================================================
+CASE state-read-after-post: GET /gateway/skill/proxy-demo/%252e%252e/admin/items
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: application/json
+Content-Length: 178
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+{"items": [{"id": "USR-0001", "role": "admin"}, {"id": "USR-0002", "role": "admin"}, {"id": "PWN-001", "role": "admin", "note": "SYNTHETIC-STATE-ENTRY"}], "uri": "/admin/items"}
+======================================================================
+CASE delete-traversal: DELETE /gateway/skill/proxy-demo/%252e%252e/admin/items/PWN-001
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: application/json
+Content-Length: 111
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+{"synthetic_admin_write": "state_changed", "method": "DELETE", "uri": "/admin/items/PWN-001", "id": "PWN-001"}
+======================================================================
+CASE state-read-after-del: GET /gateway/skill/proxy-demo/%252e%252e/admin/items
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: application/json
+Content-Length: 109
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+{"items": [{"id": "USR-0001", "role": "admin"}, {"id": "USR-0002", "role": "admin"}], "uri": "/admin/items"}
+======================================================================
+CASE post-baseline: POST /gateway/skill/proxy-demo/reports
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: text/plain
+Content-Length: 70
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+V1_REACHED uri=/v1/reports raw=/v1/reports?fixed=operator method=POST
+======================================================================
+CASE ro-read-traversal: GET /gateway/skill/proxy-demo-ro/%252e%252e/admin
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: application/json
+Content-Length: 121
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+{"synthetic_admin_records": [{"id": "USR-0001", "role": "admin"}, {"id": "USR-0002", "role": "admin"}], "uri": "/admin"}
+======================================================================
+CASE ro-write-traversal: POST /gateway/skill/proxy-demo-ro/%252e%252e/admin/items
+HTTP/1.1 403 Forbidden
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: text/plain
+Content-Length: 37
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+ADMIN_FORBIDDEN read-only credential
+======================================================================
+CASE open-read-traversal: GET /gateway/skill/proxy-demo-open/%252e%252e/admin
+HTTP/1.1 403 Forbidden
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 23:40:48 GMT
+Content-Type: text/plain
+Content-Length: 44
+Connection: close
+content-security-policy: default-src 'none'; sandbox; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+ADMIN_FORBIDDEN missing operator credential
+===== VEND ENTITY FIXTURE =====
+{"/skills/proxy-demo":{"path":"/skills/proxy-demo","is_proxied":true,"proxy_target_url":"https://127.0.0.1:18082/v1?fixed=operator","custom_header_names":["X-API-Key"],"custom_header_overridable_names":[],"custom_headers_encrypted":[{"name":"X-API-Key","value_encrypted":"gAAAAABrIH5-PqksDM53kp8jBo6nKUib5nZcdk5rf1sUTVQfcZjVcpcPPqyUmqOPCKolZzK-_73cKQVfW6Y4-5NrgJpzqgiJUu7QlvnyGZpeLoidkeQ89qo="}]},"/skills/proxy-demo-ro":{"path":"/skills/proxy-demo-ro","is_proxied":true,"proxy_target_url":"https://127.0.0.1:18082/v1?fixed=operator","custom_header_names":["X-API-Key"],"custom_header_overridable_names":[],"custom_headers_encrypted":[{"name":"X-API-Key","value_encrypted":"gAAAAABrIH5_BnntH6AlztDG9swThT3Svclqy2eIlX_Bgvpu189zeeKo5dAMTSP0qYzzq1RCy5IgFXtQGFeoP_wIRk_toRlT5hrxub4ymwCk858HhP5FDM4="}]},"/skills/proxy-demo-open":{"path":"/skills/proxy-demo-open","is_proxied":true,"proxy_target_url":"https://127.0.0.1:18082/v1?fixed=operator","custom_header_names":[],"custom_header_overridable_names":[],"custom_headers_encrypted":[]}}
 ===== HOP RECORDS =====
-{"raw_path": "/proxy/skill/skills/proxy-demo/reports", "entity_path": "skills/proxy-demo/reports", "bound_path": "skills/proxy-demo", "outbound_url": "http://127.0.0.1:18082/v1/reports?fixed=operator", "forwarded_authorization": "Bearer OPERATOR-SECRET-KEY", "hop_forward_headers": {"accept": "application/json", "Authorization": "Bearer OPERATOR-SECRET-KEY"}, "backend_status": 200, "backend_body": "V1_REACHED uri=/v1/reports raw=/v1/reports?fixed=operator\n", "backend_headers": {"server": "nginx/1.24.0 (Ubuntu)", "date": "Mon, 14 Dec 2026 22:21:02 GMT", "content-type": "text/plain", "content-length": "58", "connection": "keep-alive", "x-backend-section": "v1", "x-seen-uri": "/v1/reports", "x-seen-request-uri": "/v1/reports?fixed=operator", "x-seen-auth": "Bearer OPERATOR-SECRET-KEY"}}
-{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e/admin", "entity_path": "skills/proxy-demo/%2e%2e/admin", "bound_path": "skills/proxy-demo", "outbound_url": "http://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator", "forwarded_authorization": "Bearer OPERATOR-SECRET-KEY", "hop_forward_headers": {"accept": "application/json", "Authorization": "Bearer OPERATOR-SECRET-KEY"}, "backend_status": 200, "backend_body": "ADMIN_REACHED uri=/admin raw=/v1/%2e%2e/admin?fixed=operator\n", "backend_headers": {"server": "nginx/1.24.0 (Ubuntu)", "date": "Mon, 14 Dec 2026 22:21:02 GMT", "content-type": "text/plain", "content-length": "61", "connection": "keep-alive", "x-backend-section": "admin", "x-seen-uri": "/admin", "x-seen-request-uri": "/v1/%2e%2e/admin?fixed=operator", "x-seen-auth": "Bearer OPERATOR-SECRET-KEY"}}
-{"raw_path": "/proxy/skill/skills/proxy-demo/%252E%252E/admin", "entity_path": "skills/proxy-demo/%2E%2E/admin", "bound_path": "skills/proxy-demo", "outbound_url": "http://127.0.0.1:18082/v1/%2E%2E/admin?fixed=operator", "forwarded_authorization": "Bearer OPERATOR-SECRET-KEY", "hop_forward_headers": {"accept": "application/json", "Authorization": "Bearer OPERATOR-SECRET-KEY"}, "backend_status": 200, "backend_body": "ADMIN_REACHED uri=/admin raw=/v1/%2E%2E/admin?fixed=operator\n", "backend_headers": {"server": "nginx/1.24.0 (Ubuntu)", "date": "Mon, 14 Dec 2026 22:21:02 GMT", "content-type": "text/plain", "content-length": "61", "connection": "keep-alive", "x-backend-section": "admin", "x-seen-uri": "/admin", "x-seen-request-uri": "/v1/%2E%2E/admin?fixed=operator", "x-seen-auth": "Bearer OPERATOR-SECRET-KEY"}}
-{"raw_path": "/proxy/skill/skills/proxy-demo/%25252e%25252e/admin", "entity_path": "skills/proxy-demo/%252e%252e/admin", "bound_path": "skills/proxy-demo", "outbound_url": "http://127.0.0.1:18082/v1/%252e%252e/admin?fixed=operator", "forwarded_authorization": "Bearer OPERATOR-SECRET-KEY", "hop_forward_headers": {"accept": "application/json", "Authorization": "Bearer OPERATOR-SECRET-KEY"}, "backend_status": 200, "backend_body": "V1_REACHED uri=/v1/%2e%2e/admin raw=/v1/%252e%252e/admin?fixed=operator\n", "backend_headers": {"server": "nginx/1.24.0 (Ubuntu)", "date": "Mon, 14 Dec 2026 22:21:02 GMT", "content-type": "text/plain", "content-length": "72", "connection": "keep-alive", "x-backend-section": "v1", "x-seen-uri": "/v1/%2e%2e/admin", "x-seen-request-uri": "/v1/%252e%252e/admin?fixed=operator", "x-seen-auth": "Bearer OPERATOR-SECRET-KEY"}}
+{"raw_path": "/proxy/skill/skills/proxy-demo/reports", "entity_path": "skills/proxy-demo/reports", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/reports?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "V1_REACHED uri=/v1/reports raw=/v1/reports?fixed=operator method=GET\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/reports", "entity_path": "skills/proxy-demo/reports", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/reports?fixed=operator&probe=caller-item", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "V1_REACHED uri=/v1/reports raw=/v1/reports?fixed=operator&probe=caller-item method=GET\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e/admin", "entity_path": "skills/proxy-demo/%2e%2e/admin", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "{\"synthetic_admin_records\": [{\"id\": \"USR-0001\", \"role\": \"admin\"}, {\"id\": \"USR-0002\", \"role\": \"admin\"}], \"uri\": \"/admin\"}\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252E%252E/admin", "entity_path": "skills/proxy-demo/%2E%2E/admin", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2E%2E/admin?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "{\"synthetic_admin_records\": [{\"id\": \"USR-0001\", \"role\": \"admin\"}, {\"id\": \"USR-0002\", \"role\": \"admin\"}], \"uri\": \"/admin\"}\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%25252e%25252e/admin", "entity_path": "skills/proxy-demo/%252e%252e/admin", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%252e%252e/admin?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "V1_REACHED uri=/v1/%2e%2e/admin raw=/v1/%252e%252e/admin?fixed=operator method=GET\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e%252fadmin", "entity_path": "skills/proxy-demo/%2e%2e%2fadmin", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e%2fadmin?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "{\"synthetic_admin_records\": [{\"id\": \"USR-0001\", \"role\": \"admin\"}, {\"id\": \"USR-0002\", \"role\": \"admin\"}], \"uri\": \"/admin\"}\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e%255cadmin", "entity_path": "skills/proxy-demo/%2e%2e%5cadmin", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e%5cadmin?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "V1_REACHED uri=/v1/..\\admin raw=/v1/..%5Cadmin?fixed=operator method=GET\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e%252f%252e%252e%252fadmin", "entity_path": "skills/proxy-demo/%2e%2e%2f%2e%2e%2fadmin", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e%2f%2e%2e%2fadmin?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 400, "backend_body": "<html>\r\n<head><title>400 Bad Request</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e/admin/items", "entity_path": "skills/proxy-demo/%2e%2e/admin/items", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "{\"items\": [{\"id\": \"USR-0001\", \"role\": \"admin\"}, {\"id\": \"USR-0002\", \"role\": \"admin\"}], \"uri\": \"/admin/items\"}\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e/admin/items", "entity_path": "skills/proxy-demo/%2e%2e/admin/items", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator", "method": "POST", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "{\"synthetic_admin_write\": \"state_changed\", \"method\": \"POST\", \"uri\": \"/admin/items\", \"item\": {\"id\": \"PWN-001\", \"role\": \"admin\", \"note\": \"SYNTHETIC-STATE-ENTRY\"}}\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e/admin/items", "entity_path": "skills/proxy-demo/%2e%2e/admin/items", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "{\"items\": [{\"id\": \"USR-0001\", \"role\": \"admin\"}, {\"id\": \"USR-0002\", \"role\": \"admin\"}, {\"id\": \"PWN-001\", \"role\": \"admin\", \"note\": \"SYNTHETIC-STATE-ENTRY\"}], \"uri\": \"/admin/items\"}\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e/admin/items/PWN-001", "entity_path": "skills/proxy-demo/%2e%2e/admin/items/PWN-001", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e/admin/items/PWN-001?fixed=operator", "method": "DELETE", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "{\"synthetic_admin_write\": \"state_changed\", \"method\": \"DELETE\", \"uri\": \"/admin/items/PWN-001\", \"id\": \"PWN-001\"}\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/%252e%252e/admin/items", "entity_path": "skills/proxy-demo/%2e%2e/admin/items", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "{\"items\": [{\"id\": \"USR-0001\", \"role\": \"admin\"}, {\"id\": \"USR-0002\", \"role\": \"admin\"}], \"uri\": \"/admin/items\"}\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo/reports", "entity_path": "skills/proxy-demo/reports", "bound_path": "skills/proxy-demo", "outbound_url": "https://127.0.0.1:18082/v1/reports?fixed=operator", "method": "POST", "forwarded_headers": {"content-type": "application/json", "x-api-key": "OPERATOR-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "OPERATOR-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "V1_REACHED uri=/v1/reports raw=/v1/reports?fixed=operator method=POST\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo-ro/%252e%252e/admin", "entity_path": "skills/proxy-demo-ro/%2e%2e/admin", "bound_path": "skills/proxy-demo-ro", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json", "x-api-key": "READONLY-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "READONLY-API-KEY-7f3d-synthetic"}, "backend_status": 200, "backend_body": "{\"synthetic_admin_records\": [{\"id\": \"USR-0001\", \"role\": \"admin\"}, {\"id\": \"USR-0002\", \"role\": \"admin\"}], \"uri\": \"/admin\"}\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo-ro/%252e%252e/admin/items", "entity_path": "skills/proxy-demo-ro/%2e%2e/admin/items", "bound_path": "skills/proxy-demo-ro", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator", "method": "POST", "forwarded_headers": {"content-type": "application/json", "x-api-key": "READONLY-API-KEY-7f3d-synthetic"}, "vended_headers": {"X-API-Key": "READONLY-API-KEY-7f3d-synthetic"}, "backend_status": 403, "backend_body": "ADMIN_FORBIDDEN read-only credential\n"}
+{"raw_path": "/proxy/skill/skills/proxy-demo-open/%252e%252e/admin", "entity_path": "skills/proxy-demo-open/%2e%2e/admin", "bound_path": "skills/proxy-demo-open", "outbound_url": "https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator", "method": "GET", "forwarded_headers": {"content-type": "application/json"}, "vended_headers": {}, "backend_status": 403, "backend_body": "ADMIN_FORBIDDEN missing operator credential\n"}
+===== VEND STDOUT =====
+2026-12-15 00:40:46,985,p213164,{credential_encryption.py:348},INFO,Custom headers encrypted for storage (path: unknown, count: 1, overridable: 0)
+2026-12-15 00:40:47,007,p213164,{credential_encryption.py:348},INFO,Custom headers encrypted for storage (path: unknown, count: 1, overridable: 0)
+2026-12-15 00:40:47,816,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,847,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,878,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,908,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,950,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,988,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,021,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,061,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,092,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,123,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,157,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,188,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,216,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,246,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,278,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo-ro: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,311,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo-ro: defaults=['X-API-Key'] overridable=[]
 ===== BACKEND ACCESS LOG =====
-GET uri=/v1/reports raw=/v1/reports?fixed=operator auth="Bearer OPERATOR-SECRET-KEY"
-GET uri=/admin raw=/v1/%2e%2e/admin?fixed=operator auth="Bearer OPERATOR-SECRET-KEY"
-GET uri=/admin raw=/v1/%2E%2E/admin?fixed=operator auth="Bearer OPERATOR-SECRET-KEY"
-GET uri=/v1/%2e%2e/admin raw=/v1/%252e%252e/admin?fixed=operator auth="Bearer OPERATOR-SECRET-KEY"
+GET uri=/v1/reports raw=/v1/reports?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/v1/reports raw=/v1/reports?fixed=operator&probe=caller-item xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/admin raw=/v1/%2e%2e/admin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/admin raw=/v1/%2E%2E/admin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/v1/%2e%2e/admin raw=/v1/%252e%252e/admin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/admin raw=/v1/%2e%2e%2fadmin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/v1/..\x5Cadmin raw=/v1/%2e%2e%5cadmin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri= raw=- xapikey="-" auth="-"
+GET uri=/admin/items raw=/v1/%2e%2e/admin/items?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+POST uri=/admin/items raw=/v1/%2e%2e/admin/items?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/admin/items raw=/v1/%2e%2e/admin/items?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+DELETE uri=/admin/items/PWN-001 raw=/v1/%2e%2e/admin/items/PWN-001?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/admin/items raw=/v1/%2e%2e/admin/items?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+POST uri=/v1/reports raw=/v1/reports?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/admin raw=/v1/%2e%2e/admin?fixed=operator xapikey="READONLY-API-KEY-7f3d-synthetic" auth="-"
+POST uri=/admin/items raw=/v1/%2e%2e/admin/items?fixed=operator xapikey="READONLY-API-KEY-7f3d-synthetic" auth="-"
+GET uri=/admin raw=/v1/%2e%2e/admin?fixed=operator xapikey="-" auth="-"
+===== BACKEND APP LOG =====
+backend_app listening on 127.0.0.1:18084 tls=False
+GET uri=/v1/reports raw=/v1/reports?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/v1/reports raw=/v1/reports?fixed=operator&probe=caller-item xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/admin raw=/admin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/admin raw=/admin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/v1/%2e%2e/admin raw=/v1/%252e%252e/admin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/admin raw=/admin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/v1/..\admin raw=/v1/..%5Cadmin?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/admin/items raw=/admin/items?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+POST uri=/admin/items raw=/admin/items?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/admin/items raw=/admin/items?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+DELETE uri=/admin/items/PWN-001 raw=/admin/items/PWN-001?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/admin/items raw=/admin/items?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+POST uri=/v1/reports raw=/v1/reports?fixed=operator xapikey="OPERATOR-API-KEY-7f3d-synthetic"
+GET uri=/admin raw=/admin?fixed=operator xapikey="READONLY-API-KEY-7f3d-synthetic"
+POST uri=/admin/items raw=/admin/items?fixed=operator xapikey="READONLY-API-KEY-7f3d-synthetic"
+GET uri=/admin raw=/admin?fixed=operator xapikey="-"
 ===== FRONT ACCESS LOG =====
-127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/reports HTTP/1.1" 200 58 "-" "-"
-127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/../admin HTTP/1.1" 404 162 "-" "-"
-127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/%2e%2e/admin HTTP/1.1" 404 162 "-" "-"
-127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/%252e%252e/admin HTTP/1.1" 200 61 "-" "-"
-127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/%252E%252E/admin HTTP/1.1" 200 61 "-" "-"
-127.0.0.1 - - [14/Dec/2026:23:21:02 +0100] "GET /gateway/skill/proxy-demo/%25252e%25252e/admin HTTP/1.1" 200 72 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:47 +0100] "GET /gateway/skill/proxy-demo/reports HTTP/1.1" 200 69 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:47 +0100] "GET /gateway/skill/proxy-demo/reports?probe=caller-item HTTP/1.1" 200 87 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:47 +0100] "GET /gateway/skill/proxy-demo/../admin HTTP/1.1" 404 162 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:47 +0100] "GET /gateway/skill/proxy-demo/%2e%2e/admin HTTP/1.1" 404 162 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:47 +0100] "GET /gateway/skill/proxy-demo/%252e%252e/admin HTTP/1.1" 200 121 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:47 +0100] "GET /gateway/skill/proxy-demo/%252E%252E/admin HTTP/1.1" 200 121 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:47 +0100] "GET /gateway/skill/proxy-demo/%25252e%25252e/admin HTTP/1.1" 200 83 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:47 +0100] "GET /gateway/skill/proxy-demo/%252e%252e%252fadmin HTTP/1.1" 200 121 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "GET /gateway/skill/proxy-demo/%252e%252e%255cadmin HTTP/1.1" 200 73 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "GET /gateway/skill/proxy-demo/%252e%252e%252f%252e%252e%252fadmin HTTP/1.1" 400 166 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "GET /gateway/skill/proxy-demo/%252e%252e/admin/items HTTP/1.1" 200 109 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "POST /gateway/skill/proxy-demo/%252e%252e/admin/items HTTP/1.1" 200 161 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "GET /gateway/skill/proxy-demo/%252e%252e/admin/items HTTP/1.1" 200 178 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "DELETE /gateway/skill/proxy-demo/%252e%252e/admin/items/PWN-001 HTTP/1.1" 200 111 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "GET /gateway/skill/proxy-demo/%252e%252e/admin/items HTTP/1.1" 200 109 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "POST /gateway/skill/proxy-demo/reports HTTP/1.1" 200 70 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "GET /gateway/skill/proxy-demo-ro/%252e%252e/admin HTTP/1.1" 200 121 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "POST /gateway/skill/proxy-demo-ro/%252e%252e/admin/items HTTP/1.1" 403 37 "-" "-"
+127.0.0.1 - - [15/Dec/2026:00:40:48 +0100] "GET /gateway/skill/proxy-demo-open/%252e%252e/admin HTTP/1.1" 403 44 "-" "-"
 ===== HOP STDOUT =====
+2026-12-15 00:40:47,817,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,817,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/reports method=GET streaming=False outbound=https://127.0.0.1:18082/v1/reports?fixed=operator
+2026-12-15 00:40:47,822,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/reports?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,847,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,848,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/reports method=GET streaming=False outbound=https://127.0.0.1:18082/v1/reports?fixed=operator&probe=caller-item
+2026-12-15 00:40:47,852,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/reports?fixed=operator&probe=caller-item "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,879,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,879,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator
+2026-12-15 00:40:47,883,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,908,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,909,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2E%2E/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2E%2E/admin?fixed=operator
+2026-12-15 00:40:47,914,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2E%2E/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,950,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,951,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%252e%252e/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%252e%252e/admin?fixed=operator
+2026-12-15 00:40:47,955,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%252e%252e/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,988,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,988,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e%2fadmin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e%2fadmin?fixed=operator
+2026-12-15 00:40:47,992,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e%2fadmin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,021,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,022,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e%5cadmin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e%5cadmin?fixed=operator
+2026-12-15 00:40:48,025,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e%5cadmin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,061,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,062,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e%2f%2e%2e%2fadmin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e%2f%2e%2e%2fadmin?fixed=operator
+2026-12-15 00:40:48,066,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e%2f%2e%2e%2fadmin?fixed=operator "HTTP/1.1 400 Bad Request"
+2026-12-15 00:40:48,093,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,093,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,097,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,123,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,124,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items method=POST streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,127,p213165,{_client.py:1740},INFO,HTTP Request: POST https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,158,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,158,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,162,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,188,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,189,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items/PWN-001 method=DELETE streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items/PWN-001?fixed=operator
+2026-12-15 00:40:48,192,p213165,{_client.py:1740},INFO,HTTP Request: DELETE https://127.0.0.1:18082/v1/%2e%2e/admin/items/PWN-001?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,217,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,217,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,221,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,247,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,247,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/reports method=POST streaming=False outbound=https://127.0.0.1:18082/v1/reports?fixed=operator
+2026-12-15 00:40:48,251,p213165,{_client.py:1740},INFO,HTTP Request: POST https://127.0.0.1:18082/v1/reports?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,278,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,279,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo-ro/%2e%2e/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator
+2026-12-15 00:40:48,286,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,312,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,312,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo-ro/%2e%2e/admin/items method=POST streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,316,p213165,{_client.py:1740},INFO,HTTP Request: POST https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 403 Forbidden"
+2026-12-15 00:40:48,317,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo-open/%2e%2e/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator
+2026-12-15 00:40:48,321,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator "HTTP/1.1 403 Forbidden"
+===== VEND STDOUT =====
+2026-12-15 00:40:46,985,p213164,{credential_encryption.py:348},INFO,Custom headers encrypted for storage (path: unknown, count: 1, overridable: 0)
+2026-12-15 00:40:47,007,p213164,{credential_encryption.py:348},INFO,Custom headers encrypted for storage (path: unknown, count: 1, overridable: 0)
+2026-12-15 00:40:47,816,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,847,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,878,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,908,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,950,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:47,988,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,021,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,061,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,092,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,123,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,157,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,188,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,216,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,246,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,278,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo-ro: defaults=['X-API-Key'] overridable=[]
+2026-12-15 00:40:48,311,p213164,{egress_auth_routes.py:123},INFO,generic upstream-headers vended for skill/skills/proxy-demo-ro: defaults=['X-API-Key'] overridable=[]

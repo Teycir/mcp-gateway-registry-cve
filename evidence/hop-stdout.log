@@ -1,0 +1,50 @@
+2026-12-15 00:40:47,817,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,817,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/reports method=GET streaming=False outbound=https://127.0.0.1:18082/v1/reports?fixed=operator
+2026-12-15 00:40:47,822,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/reports?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,847,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,848,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/reports method=GET streaming=False outbound=https://127.0.0.1:18082/v1/reports?fixed=operator&probe=caller-item
+2026-12-15 00:40:47,852,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/reports?fixed=operator&probe=caller-item "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,879,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,879,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator
+2026-12-15 00:40:47,883,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,908,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,909,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2E%2E/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2E%2E/admin?fixed=operator
+2026-12-15 00:40:47,914,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2E%2E/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,950,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,951,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%252e%252e/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%252e%252e/admin?fixed=operator
+2026-12-15 00:40:47,955,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%252e%252e/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,988,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:47,988,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e%2fadmin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e%2fadmin?fixed=operator
+2026-12-15 00:40:47,992,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e%2fadmin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,021,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,022,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e%5cadmin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e%5cadmin?fixed=operator
+2026-12-15 00:40:48,025,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e%5cadmin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,061,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,062,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e%2f%2e%2e%2fadmin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e%2f%2e%2e%2fadmin?fixed=operator
+2026-12-15 00:40:48,066,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e%2f%2e%2e%2fadmin?fixed=operator "HTTP/1.1 400 Bad Request"
+2026-12-15 00:40:48,093,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,093,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,097,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,123,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,124,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items method=POST streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,127,p213165,{_client.py:1740},INFO,HTTP Request: POST https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,158,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,158,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,162,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,188,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,189,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items/PWN-001 method=DELETE streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items/PWN-001?fixed=operator
+2026-12-15 00:40:48,192,p213165,{_client.py:1740},INFO,HTTP Request: DELETE https://127.0.0.1:18082/v1/%2e%2e/admin/items/PWN-001?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,217,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,217,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/%2e%2e/admin/items method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,221,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,247,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,247,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo/reports method=POST streaming=False outbound=https://127.0.0.1:18082/v1/reports?fixed=operator
+2026-12-15 00:40:48,251,p213165,{_client.py:1740},INFO,HTTP Request: POST https://127.0.0.1:18082/v1/reports?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,278,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,279,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo-ro/%2e%2e/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator
+2026-12-15 00:40:48,286,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,312,p213165,{_client.py:1740},INFO,HTTP Request: POST http://127.0.0.1:18083/_egress_internal/generic-upstream-headers "HTTP/1.1 200 OK"
+2026-12-15 00:40:48,312,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo-ro/%2e%2e/admin/items method=POST streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator
+2026-12-15 00:40:48,316,p213165,{_client.py:1740},INFO,HTTP Request: POST https://127.0.0.1:18082/v1/%2e%2e/admin/items?fixed=operator "HTTP/1.1 403 Forbidden"
+2026-12-15 00:40:48,317,p213165,{hop_app.py:637},INFO,generic_proxy: type=skill path=/skills/proxy-demo-open/%2e%2e/admin method=GET streaming=False outbound=https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator
+2026-12-15 00:40:48,321,p213165,{_client.py:1740},INFO,HTTP Request: GET https://127.0.0.1:18082/v1/%2e%2e/admin?fixed=operator "HTTP/1.1 403 Forbidden"

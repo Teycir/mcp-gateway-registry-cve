@@ -1,14 +1,15 @@
 {
   "schema": "cve-repo-advisory/1",
   "repo": "Teycir/mcp-gateway-registry-cve",
-  "as_of": "2026-12-14",
+  "as_of": "2026-12-15",
+  "proof_version": "v0.3.2",
   "source_of_truth": "This repository's own files and the local proof output. Null means not recorded here; never infer or invent a CVE ID, score or fixed version.",
   "title": "mcp-gateway-registry: generic proxy encoded path traversal reaches sibling paths with stored upstream credentials (MCPGW-GP-01)",
   "product": {
     "name": "agentic-community/mcp-gateway-registry (generic proxy)",
     "upstream": "https://github.com/agentic-community/mcp-gateway-registry"
   },
-  "summary": "Generic-proxy path checks reject only literal `..` segments after ASGI decoding. A double-encoded dot segment (`%252e%252e`) becomes `%2e%2e` in `entity_path`, passes the token guard and outbound URL check, and is sent on the pinned host as `/v1/%2e%2e/admin`. A backend that normalizes dot segments resolves the request to `/admin` while the operator's stored upstream Authorization header is attached. Local end-to-end proof uses real nginx 1.24.0, uvicorn, httpx and guard/URL/header helpers extracted from the tested commit. Feature is off by default.",
+  "summary": "Generic-proxy path checks reject only literal `..` segments after ASGI decoding. A double-encoded dot segment (`%252e%252e`) becomes `%2e%2e` in `entity_path`, passes the token guard and outbound URL check, and is sent on the pinned host as `/v1/%2e%2e/admin`. A backend that normalizes dot segments resolves the request to `/admin` while the operator's stored upstream credential \u2014 returned by the real registry vend endpoint vend_generic_upstream_headers \u2014 is attached. Local end-to-end proof (v0.3.2) uses real nginx 1.24.0, uvicorn, httpx, TLS, real JWT mint/verify, real Fernet credential decrypt, the real vend endpoint, and a stateful credential-gated backend proving actual state mutation (PWN-001 added via POST traversal and removed via DELETE traversal, verified by re-reads) \u2014 reproduced on two independent backend implementations (nginx normalization and a Python http.server backend). Only MongoDB and the jti replay store are substituted with equivalent in-memory infrastructure. Feature is off by default; credential headers require an HTTPS target.",
   "affected": "agentic-community/mcp-gateway-registry HEAD 426369ac0e3ac118181a105ae951700a4f590005 (1.40.0-10-g426369ac, 2026-12-14). Other versions sharing the generic-proxy guard code are not systematically verified. gateway_generic_proxy_enabled defaults to false.",
   "fix_status": "No fix recorded; current HEAD still affected (code review + local end-to-end proof).",
   "cwe": [
@@ -30,8 +31,8 @@
         "CWE-863"
       ],
       "cve": null,
-      "status": "Confirmed locally 2026-12-14; no vendor contact; no external report sent; no CVE requested",
-      "note": "Provisional score assumes a path-normalizing backend and sensitive sibling endpoints. Proof exercised GET /admin marker on a local mock backend; write/admin impact was not live-tested. Conservative read-only alternative: 7.1 CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:L/A:N. Requires gateway_generic_proxy_enabled=true, an authorized caller for a proxied entity with stored upstream headers and a path-scoped target URL, and a backend that decodes/normalizes dot segments."
+      "status": "Confirmed locally 2026-12-15 (v0.3.2, real vend path + stateful backend, two backend implementations); no vendor contact; no external report sent; no CVE requested",
+      "note": "Provisional score assumes a path-normalizing backend and sensitive sibling endpoints. v0.3.2 proof exercised GET /admin returning synthetic records plus a verified state mutation (POST added PWN-001, DELETE removed it, confirmed by independent re-reads) against a credential-gated synthetic backend, with the real vend path and a fixed X-API-Key header, on nginx and Python http.server backends. Conservative read-only alternative: 7.1 CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:L/A:N. AC:H reflects prerequisites: gateway_generic_proxy_enabled=true (off by default), authorized caller, stored upstream headers on an HTTPS path-scoped target, and a backend that decodes/normalizes dot segments. Requires an authorized caller for a proxied entity with stored upstream headers on an HTTPS target and a path-scoped target URL, and a backend that decodes/normalizes dot segments."
     }
   ],
   "cve": {
@@ -40,17 +41,22 @@
   },
   "related_cves": [],
   "disclosure": "No vendor contact sent as of 2026-12-14. Target SECURITY.md asks for reports to aws-security@amazon.com; sending requires explicit user approval. Repository is private on GitHub at https://github.com/Teycir/mcp-gateway-registry-cve; no CNA, VulnCheck, VulDB or GitHub advisory submission filed. Contact record: disclosure/contact-log.md.",
-  "status": "Local end-to-end proof complete 2026-12-14; draft pack only; no external report sent; repository private on GitHub.",
+  "status": "Local end-to-end proof complete 2026-12-15 (v0.3.2, real credential vending + verified state mutation on two backend implementations); draft pack only; no external report sent; repository private on GitHub.",
   "notes": [
-    "The local harness extracts the real helper functions from the target HEAD; internal token signature/decode is stubbed and the registry vend returns a fixed synthetic operator header.",
-    "Literal and single-encoded dot paths are stopped at front nginx (404); double-encoded and mixed-case double-encoded paths reach backend /admin with the stored operator Authorization header.",
+    "v0.3.2: advisory corrections only \u2014 narrowed the \"identical backends\" claim (multi-traversal returns 400 on the nginx backend but reaches /admin on the Python backend), scrubbed local filesystem paths from public-facing docs. Technical proof frozen at v0.3.1 evidence.",
+    "v0.3.1: reproducibility fix (backend_app.py takes --workdir and honors passed cert paths), corrected counts (19 gateway cases / 17 reach backend / 1 direct control), and a credential-privilege ladder: identical traversal with admin key -> 200+state_changed, read-only key -> 200 read / 403 write, no stored credential -> 403.",
+    "v0.3: stateful backend proves actual modification \u2014 POST traversal persisted item PWN-001 (verified by re-read), DELETE traversal removed it (verified absent); reproduced identically with BACKEND_IMPL=python (Python http.server TLS backend with own normalization). pocs/check_path_guards.py adds a unit-level guard check (evidence/guard-check.txt).",
+    "v0.2: the harness runs the real vend_generic_upstream_headers endpoint (token re-verify, repository lookup, registered-URL cross-check, Fernet decrypt). Only MongoDB and registry.auth.internal_replay_store.consume_jti are substituted with equivalent in-memory infrastructure; JWT mint/verify and SSRF url_guard are real.",
+    "Literal and single-encoded dot paths are stopped at front nginx (404); double-encoded, mixed-case double-encoded and encoded-slash paths reach protected backend /admin with the real vended X-API-Key; POST/DELETE traversals mutate backend state; triple-encoded stays inside /v1; direct /admin without credential returns 403; servers/openapi-mcp/guarded_transport.py already implements the missing dot-segment/backslash/base-path defenses.",
     "OBS-01: generic_proxy logs request-derived entity_path without escaping at auth_server/server.py:11734; informational hardening note only.",
     "Private GitHub repository created 2026-12-14T23:05:51Z at https://github.com/Teycir/mcp-gateway-registry-cve with description and topics; no public release."
   ],
   "files": {
     "readme": "README.md",
     "reports": [
-      "cve-submission/report_20261214_221605.md"
+      "cve-submission/report_20261214_221605.md",
+      "cve-submission/report_20261215_v02.md",
+      "cve-submission/report_20261215_v03.md"
     ],
     "status_records": [
       "PRIORITY.md"

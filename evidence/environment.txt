@@ -1,13 +1,25 @@
-UTC: 2026-12-14T22:24:31Z
+UTC: 2026-12-15T00:41Z
 Target: agentic-community/mcp-gateway-registry
 Target HEAD: 426369ac0e3ac118181a105ae951700a4f590005 (1.40.0-10-g426369ac; 2026-12-14 15:46:40 -0500)
 Feature flag: gateway_generic_proxy_enabled (default false; registry/core/config.py:1679; docs/design/gateway-generic-proxy.md:418)
 Host OS: Ubuntu 24.04.5 LTS x86_64; kernel 6.14.0-37-generic
-Python: Python 3.12.3
-Python packages: fastapi 0.138.1, starlette 1.3.1, uvicorn 0.38.0, httpx 0.28.1, PyJWT 2.10.1
-nginx: nginx version: nginx/1.24.0 (Ubuntu) installed locally from nginx_1.24.0-2ubuntu7.23_amd64.deb extracted into /tmp; no system package install
-Proof script: pocs/run_local_proof.sh (invoked with NGINX_BIN=/tmp/mcp-gw-proof.C597FV/nginxroot/usr/sbin/nginx, REPO_DIR=/home/teycir/Repos/mcp-gateway-registry, WORKDIR=/tmp/mcp-gateway-registry-proof)
-Chain: raw TCP request -> nginx front generic-proxy block shape -> uvicorn auth-hop (repo helper functions extracted from HEAD) -> httpx -> nginx backend (normalizes URI)
-Extracted helpers: auth_server/internal_request_token.py _norm_path, verify_generic_proxy_token; auth_server/server.py _build_generic_outbound_url, _assert_outbound_host_pinned, header merge/strip/assert helpers and sets
-Simulated in harness: internal token signature/decode stub; registry vend returns fixed operator Authorization header; localhost httpx transport instead of the SSRF-pinned transport
-Result: literal and single-encoded dot paths stopped at front nginx (404); double-encoded and mixed-case double-encoded paths reached backend /admin with stored operator Authorization
+Python: Python 3.12.3 (system interpreter)
+Python packages: fastapi 0.138.1, starlette 1.3.1, uvicorn 0.38.0, httpx 0.28.1, PyJWT 2.10.1, pydantic 2.13.4, pydantic-settings 2.12.0, cryptography 51.0.1
+nginx: nginx/1.24.0 (Ubuntu) extracted into WORKDIR/nginxroot from the Ubuntu package; no system package install
+Proof script: pocs/run_local_proof.sh (REPO_DIR=/home/teycir/Repos/mcp-gateway-registry, WORKDIR=/tmp/mcp-gateway-registry-proof, BACKEND_IMPL=nginx)
+Chain (nginx mode): raw TCP -> nginx front :18080 -> uvicorn auth-hop :18081 (real server.py + internal_request_token.py) -> httpx -> TLS nginx backend :18082 (normalizes URI, proxy_pass to app) -> stateful backend_app.py :18084 (credential gate + mutable state)
+Chain (python mode, BACKEND_IMPL=python, WORKDIR=/tmp/mcp-gw-v031-proof-py): same front/hop/vend; backend_app.py terminates TLS on :18082 itself and performs its own percent-decode + dot-segment normalization — a second, independent backend implementation. Result: identical escape + state mutation.
+Credential path (REAL, no stub): auth-hop POSTs to vend :18083/_egress_internal/generic-upstream-headers -> real vend_generic_upstream_headers -> real generic-proxy token re-verify -> repository lookup -> Fernet decrypt -> returns stored X-API-Key -> forwarded on the escaped request.
+Simulated in harness (infrastructure only, not security logic): MongoDB repository (in-memory entity fixtures); registry.auth.internal_replay_store.consume_jti (in-memory accept-once set); SSRF_ALLOWED_CIDRS=127.0.0.0/8 admits the loopback lab backend through the real url_guard path.
+Entity fixtures (all is_proxied=true, proxy_target_url=https://127.0.0.1:18082/v1?fixed=operator, credentials encrypted at rest via real credential_encryption):
+  /skills/proxy-demo      -> X-API-Key (non-overridable) = OPERATOR-API-KEY-7f3d-synthetic (admin)
+  /skills/proxy-demo-ro   -> X-API-Key (non-overridable) = READONLY-API-KEY-7f3d-synthetic (read-only)
+  /skills/proxy-demo-open -> no stored credential headers (vend returns empty 200)
+Stateful backend: /admin* requires a recognized X-API-Key else 403; OPERATOR key gets full access, READONLY key gets GET/HEAD only (writes -> 403); GET /admin returns synthetic records; GET/POST/DELETE /admin/items mutates real in-process state.
+Result (19 gateway cases; 17 reached the backend; 2 rejected at front nginx; +1 direct-backend control): literal and single-encoded dot paths stopped at front nginx (404); double-encoded, mixed-case and encoded-slash traversals reached protected /admin with the real vended X-API-Key; POST added item PWN-001 (verified present on re-read), DELETE removed it (verified absent); triple-encoded stayed inside /v1; backslash not a separator for nginx; multi-traversal 400 at nginx; direct /admin without credential -> 403.
+Credential-privilege ladder (same %252e%252e traversal, different stored credential):
+  proxy-demo (admin key):     GET /admin -> 200 synthetic_admin_records; POST /admin/items -> state_changed; DELETE -> state_changed
+  proxy-demo-ro (RO key):     GET /admin -> 200 synthetic_admin_records; POST /admin/items -> 403 (backend policy)
+  proxy-demo-open (no cred):  GET /admin -> 403 (no X-API-Key vended or forwarded)
+Unit-level guard check: pocs/check_path_guards.py — entity_path %2e%2e, %2E%2E, %2e%2e%2f and multi-traversal all produce outbound URLs escaping /v1 while _assert_outbound_host_pinned passes (evidence/guard-check.txt).
+nginx version: nginx/1.24.0 (Ubuntu)

@@ -191,3 +191,229 @@
    356	  origin). Credentials registered for `/v1` or one tenant query are never vended to
    357	  `/v2` or another tenant on the same host, and a forged upstream marker cannot vend
    358	  headers for an attacker-chosen host.
+
+--- registry/api/egress_auth_routes.py:640-780 (real vend endpoint, excerpt) + auth_server/server.py:9028-9110 (_vend_generic_upstream_headers) ---
+        "when the request asked, the route is direct and the server opted in. Not "
+        "filtered by the caller's tool grants: the mcp-proxy hop applies those.",
+    )
+
+
+class GenericUpstreamHeadersRequest(BaseModel):
+    """Body for POST /internal/generic-upstream-headers.
+
+    entity_type + registered_path identify the proxied entity whose stored
+    upstream headers are vended. Identity and the pinned upstream are NOT trusted
+    from the body -- they are re-derived from the forwarded generic-proxy token.
+    """
+
+    entity_type: str
+    registered_path: str
+
+
+class GenericUpstreamHeadersResponse(BaseModel):
+    """Decrypted upstream auth headers for the generic hop to inject on egress.
+
+    ``headers`` is empty only when the live, exactly matched entity has no stored
+    operator defaults (for example, it has only valid caller-overridable slots
+    on HTTPS, or has no credential-header configuration at all).
+    Missing/inactive/targetless entities and credential failures are errors,
+    never empty successful responses.
+
+    ``overridable_names`` is the caller passthrough allowlist (the entity's
+    ``custom_header_overridable_names``): on egress the hop forwards a
+    caller-supplied header ONLY if its name is in this set, and lets the caller's
+    value win over an operator default of the same name. Names only, no secret --
+    they gate which caller headers survive; they never carry a value.
+    """
+
+    headers: dict[str, str] = Field(default_factory=dict)
+    overridable_names: list[str] = Field(default_factory=list)
+
+
+def _proxyable_repo_for(entity_type: str):
+    """Return the repository that owns an entity type, or None for unknown types.
+
+    a2a_agent/skill/mcp_server map to their dedicated repos; every other token is
+    a custom-entity descriptor name and lives in the custom-entity repo.
+    """
+    if entity_type == "a2a_agent":
+        return get_agent_repository()
+    if entity_type == "skill":
+        return get_skill_repository()
+    if entity_type == "mcp_server":
+        return get_server_repository()
+    # Custom entities carry their descriptor name as the type token.
+    return get_custom_entity_repository()
+
+
+@router.post(
+    "/internal/generic-upstream-headers",
+    response_model=GenericUpstreamHeadersResponse,
+)
+async def vend_generic_upstream_headers(
+    body: GenericUpstreamHeadersRequest,
+    _caller: Annotated[str, Depends(validate_internal_auth)],
+    x_internal_token: Annotated[str | None, Header(alias="X-Internal-Token-Generic")] = None,
+) -> GenericUpstreamHeadersResponse:
+    """Vend an entity's decrypted static upstream headers for the generic hop.
+
+    Security model (mirrors POST /internal/egress-token):
+    - validate_internal_auth gates the caller (auth_server presents a fresh
+      internal service token) -- bound to the internal network.
+    - The forwarded X-Internal-Token-Generic is RE-VERIFIED here; the entity
+      identity (entity_type/server) and the pinned upstream come from the
+      verified claims, never from the request body.
+    - The token's upstream_url is cross-checked against the entity's registered
+      effective target, so a forged X-Resolved-Generic-Upstream (minted via a
+      direct /validate call) cannot cause headers to be vended for an
+      attacker-controlled host.
+    - The plaintext header VALUES leave the registry ONLY over this internal,
+      service-token-gated hop; they are never rendered into nginx or logged.
+
+    Missing, inactive, targetless, mismatched, or undecryptable entities fail
+    closed with a non-2xx response. An empty 200 is reserved for a live entity
+    that genuinely has no configured upstream credential headers.
+    """
+    if not x_internal_token:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="missing X-Internal-Token-Generic")
+
+    # Independently re-verify the generic-proxy token; identity + pinned upstream
+    # are the verified claims, never asserted body fields.
+    claims = verify_generic_proxy_token(x_internal_token)
+    entity_type = claims.get("entity_type") or ""
+    registered_path = claims.get("server") or ""
+    token_upstream = claims.get("upstream_url") or ""
+
+    # The body must agree with the signed claims (defence-in-depth; the claims win).
+    if body.entity_type != entity_type or body.registered_path != registered_path:
+        logger.warning(
+            "generic upstream-headers: body/token mismatch (body=%s/%s token=%s/%s); refusing",
+            body.entity_type,
+            body.registered_path,
+            entity_type,
+            registered_path,
+        )
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="entity mismatch")
+
+    # Registered path is the entity's stored id (skills/custom/agents key on it).
+    path = registered_path if registered_path.startswith("/") else "/" + registered_path
+
+    repo = _proxyable_repo_for(entity_type)
+    entity = await repo.get(path)
+    if entity is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="proxied entity not found")
+
+    doc = entity.model_dump() if hasattr(entity, "model_dump") else dict(entity)
+
+    # Must still be a live proxied entity resolving to a target (not disabled,
+    # auto-disabled, federated, or targetless). An empty 200 here would make the
+    # proxy forward without credentials, silently downgrading authentication.
+    effective_target = resolve_proxy_target(entity_type, doc)
+    if not effective_target:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail="proxied entity is inactive or has no target"
+        )
+
+    # Compare the complete canonical target (scheme, host, effective port, path,
+    # and query), not only the origin. Credentials registered for /v1 or one
+    # tenant query must never be vended to /v2 or another tenant on the same host.
+    try:
+        token_target = normalize_url_identity(token_upstream)
+        registered_target = normalize_url_identity(effective_target)
+    except Exception as exc:
+        logger.warning(
+            "generic upstream-headers REFUSED: invalid target identity for %s/%s: %s",
+            entity_type,
+            registered_path,
+            type(exc).__name__,
+        )
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, detail="upstream not registered for this entity"
+        ) from exc
+    if token_target != registered_target:
+        logger.warning(
+            "generic upstream-headers REFUSED: token target %r does not exactly match "
+            "registered target %r for %s/%s",
+async def _vend_generic_upstream_headers(
+    generic_token: str,
+    entity_type: str,
+    registered_path: str,
+) -> tuple[dict[str, str], list[str]] | None:
+    """Fetch a proxied entity's decrypted upstream headers + caller allowlist.
+
+    Forwards the verified X-Internal-Token-Generic; the registry re-verifies it,
+    re-derives entity_type/server/upstream from the signed claims, runs the
+    upstream cross-check, decrypts the entity's custom headers, and returns them.
+
+    Returns ``(defaults, overridable_names)`` -- the operator-injected header
+    values (possibly empty) and the caller passthrough allowlist (possibly empty)
+    -- or None on a transport/registry error. The caller FAILS CLOSED on None: it
+    must not forward the request unauthenticated when the entity was flagged as
+    having upstream auth but the vend failed.
+    """
+    from registry.auth.internal import generate_internal_token
+
+    base = settings.egress_registry_internal_url.rstrip("/")
+    try:
+        service_token = generate_internal_token(
+            subject="auth-server", purpose="generic-upstream-headers-vend"
+        )
+    except ValueError as exc:
+        logger.error(
+            "generic upstream-headers vend: cannot mint internal service token (%s)",
+            type(exc).__name__,
+        )
+        return None
+
+    try:
+        # Pooled, process-lifetime PLAIN client for this in-cluster registry hop,
+        # matching its sibling vend above. A bare httpx.AsyncClient here would
+        # default to trust_env=True, so an operator-set HTTP_PROXY would send this
+        # internal POST to the corporate forward proxy unless NO_PROXY happened to
+        # cover the internal registry URL (issue #1832). The plain shared client
+        # passes a custom transport and is therefore proxy-blind, which is what
+        # keeps this hop reaching the registry directly. The registry re-derives
+        # and re-vends per request, so the POST is idempotent and safe to re-POST
+        # once when a pooled keep-alive was closed while idle.
+        #
+        # Flat-first import: the container flattens auth_server/* into /app, so
+        # the packaged form resolves only when running from the repo root (tests).
+        try:
+            from observability.meters import record_egress_conn_reset
+        except ImportError:
+            from auth_server.observability.meters import record_egress_conn_reset
+
+        from registry.utils.url_guard import post_with_reconnect, shared_plain_async_client
+
+        client = shared_plain_async_client()
+        resp = await post_with_reconnect(
+            client,
+            f"{base}/_egress_internal/generic-upstream-headers",
+            json={"entity_type": entity_type, "registered_path": registered_path},
+            headers={
+                "Authorization": f"Bearer {service_token}",
+                "X-Internal-Token-Generic": generic_token,
+                "Content-Type": "application/json",
+            },
+            timeout=_egress_vend_timeout_seconds(),
+            on_reset=lambda: record_egress_conn_reset("generic-headers-vend"),
+        )
+    except httpx.HTTPError as exc:
+        logger.error("generic upstream-headers vend: registry unreachable (%s)", type(exc).__name__)
+        return None
+
+    if resp.status_code != 200:
+        logger.warning(f"generic upstream-headers vend: registry returned {resp.status_code}")
+        return None
+    try:
+        data = resp.json()
+    except ValueError:
+        return None
+    headers = data.get("headers")
+    if not isinstance(headers, dict):
+        return None
+    # Coerce to str->str; drop any non-string entries defensively.
+    defaults = {str(k): str(v) for k, v in headers.items() if isinstance(k, str)}
+    raw_overridable = data.get("overridable_names")
+    overridable = (
+        [str(n) for n in raw_overridable if isinstance(n, str)]
