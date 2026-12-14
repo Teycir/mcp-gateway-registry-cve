@@ -6,6 +6,7 @@ repository itself was made public on GitHub on 2026-12-15 (see notes).
 | UTC | Direction | Party | Channel | Status | Evidence |
 |---|---|---|---|---|---|
 | 2026-12-15 | outbound | `agentic-community/mcp-gateway-registry` security contact | email to `aws-security@amazon.com` (per target `SECURITY.md`) | SENT by reporter; awaiting response | `disclosure/sent/mcpgw-gp-01-disclosure-sent.eml` |
+| 2026-12-15 | outbound | VulnCheck | platform submission | SUBMITTED — tracking ID `28963997-751a-478c-941f-d79aaebabd54` | VulnCheck case tracker |
 
 ## Notes
 

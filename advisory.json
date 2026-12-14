@@ -40,7 +40,7 @@
     "status": "None assigned or requested"
   },
   "related_cves": [],
-  "disclosure": "Vendor disclosure email sent to aws-security@amazon.com on 2026-12-15 (per target SECURITY.md); awaiting response. No CNA, VulnCheck, VulDB or GitHub advisory submission filed yet. Repository is public on GitHub at https://github.com/Teycir/mcp-gateway-registry-cve; tag v0.3.2. Contact record: disclosure/contact-log.md; sent copy: disclosure/sent/mcpgw-gp-01-disclosure-sent.eml.",
+  "disclosure": "Vendor disclosure email sent to aws-security@amazon.com on 2026-12-15 (per target SECURITY.md); awaiting response. VulnCheck submission filed 2026-12-15 (tracking ID 28963997-751a-478c-941f-d79aaebabd54). No GitHub advisory filed yet. Repository is public on GitHub at https://github.com/Teycir/mcp-gateway-registry-cve; tag v0.3.2. Contact record: disclosure/contact-log.md; sent copy: disclosure/sent/mcpgw-gp-01-disclosure-sent.eml.",
   "status": "Local end-to-end proof complete 2026-12-15 (v0.3.2, real credential vending + verified state mutation on two backend implementations); vendor disclosure email sent 2026-12-15, awaiting response; repository private on GitHub.",
   "notes": [
     "v0.3.2: advisory corrections only \u2014 narrowed the \"identical backends\" claim (multi-traversal returns 400 on the nginx backend but reaches /admin on the Python backend), scrubbed local filesystem paths from public-facing docs. Technical proof frozen at v0.3.1 evidence.",
