@@ -57,7 +57,8 @@ Public repository: <https://github.com/Teycir/mcp-gateway-registry-cve>.
 | 2026-12-15T00:55Z | Repository made public on GitHub with description, topics and tag `v0.3.2` (frozen disclosure candidate) | <https://github.com/Teycir/mcp-gateway-registry-cve> |
 | 2026-12-15T00:50Z | v0.3.2: advisory wording corrections — "identical" backend claim narrowed (multi-traversal diverges: nginx 400 vs python /admin), local paths scrubbed from public docs; technical proof frozen | `cve-submission/advisory.md`, `cve-submission/report_20261215_v031.md` |
 
-Vendor disclosure email sent to `aws-security@amazon.com` on 2026-12-15;
+Vendor disclosure email sent on 2026-12-15 to `aws-security@amazon.com`
+with copies to maintainers `aroraai@amazon.com` and `db2winfb@gmail.com`;
 awaiting response. No CVE request or CNA submission has been filed.
 
 ## Vulnerabilities found
